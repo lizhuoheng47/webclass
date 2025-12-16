@@ -1,0 +1,4 @@
+com\knowledgegraph\server\mapper\NodeMapper.class
+com\knowledgegraph\server\controller\NodeController.class
+com\knowledgegraph\server\KnowledgeGraphApplication.class
+com\knowledgegraph\server\entity\Node.class
