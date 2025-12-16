@@ -1,154 +1,115 @@
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import Layout from '../components/Layout.vue';
+import { ref, onMounted } from 'vue';
 import axios from 'axios';
-import GraphView from '../components/GraphView.vue';
-import Sidebar from '../components/Sidebar.vue';
+import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const graphData = ref({ nodes: [], links: [] });
-const selectedNode = ref(null);
-const fileInput = ref(null);
+const stats = ref({ nodes: 0, links: 0, users: 0 });
+const userInfo = ref({ username: 'User', avatar: '', createdAt: '' });
 
-// Time Travel State
-const timeTravelMode = ref(false);
-const timeProgress = ref(100);
-
-// Pathfinding State
-const pathfindingMode = ref(false);
-const startNodeId = ref(null);
-const endNodeId = ref(null);
-
-const fetchData = async () => {
+const loadData = async () => {
     try {
-        const res = await axios.get('/api/graph/data');
-        graphData.value = res.data;
+        const token = localStorage.getItem('token');
+        const headers = { Authorization: `Bearer ${token}` };
+        
+        const [statsRes, userRes] = await Promise.all([
+            axios.get('/api/user/stats', { headers }),
+            axios.get('/api/user/me', { headers })
+        ]);
+        
+        stats.value = statsRes.data;
+        userInfo.value = userRes.data;
     } catch (e) {
-        console.error("Failed to fetch data");
+        console.error("Load failed", e);
     }
 };
 
-const handleLogout = () => {
-    localStorage.removeItem('token');
-    router.push('/');
-};
-
-const triggerImport = () => fileInput.value.click();
-
-const handleFileUpload = async (event) => {
-    const files = event.target.files;
-    if (!files.length) return;
-    
-    const formData = new FormData();
-    for (let i = 0; i < files.length; i++) {
-        formData.append('file', files[i]);
-    }
-    
-    try {
-        await axios.post('/api/files/import', formData);
-        alert('Import successful!');
-        fetchData();
-    } catch (e) {
-        alert('Import failed');
-    }
-};
-
-const triggerExport = () => {
-    window.location.href = 'http://localhost:8080/api/files/export';
-};
-
-// Filtered data for Time Travel
-const displayData = computed(() => {
-    if (!timeTravelMode.value) return graphData.value;
-    
-    // Sort nodes by time (assuming ID is proxy for time or use createdAt)
-    const allNodes = [...graphData.value.nodes].sort((a,b) => a.id - b.id);
-    const splitIndex = Math.floor((timeProgress.value / 100) * allNodes.length);
-    const visibleNodes = allNodes.slice(0, splitIndex);
-    const visibleNodeIds = new Set(visibleNodes.map(n => n.id));
-    
-    const visibleLinks = graphData.value.links.filter(l => 
-        visibleNodeIds.has(l.sourceId) && visibleNodeIds.has(l.targetId)
-    );
-    
-    return { nodes: visibleNodes, links: visibleLinks };
-});
-
-const handleNodeClick = async (node) => {
-    if (pathfindingMode.value) {
-        if (!startNodeId.value) {
-            startNodeId.value = node.id;
-            alert(`Start node set: ${node.name}. Click another node to find path.`);
-        } else {
-            endNodeId.value = node.id;
-            alert(`End node set: ${node.name}. Calculating path...`);
-            // Call API
-            try {
-                const res = await axios.get(`/api/graph/path?startId=${startNodeId.value}&endId=${endNodeId.value}`);
-                // TODO: Highlight path (For now just log/alert)
-                const names = res.data.map(n => n.title).join(' -> ');
-                alert(`Path found: ${names}`);
-                startNodeId.value = null;
-                endNodeId.value = null;
-                pathfindingMode.value = false;
-            } catch (e) {
-                alert("No path found.");
-            }
-        }
-    } else {
-        selectedNode.value = node;
-    }
-};
-
-onMounted(fetchData);
+onMounted(loadData);
 </script>
 
 <template>
-  <div class="app-layout">
-    <!-- Navbar -->
-    <header class="glass-panel top-bar">
-        <div class="brand" @click="router.push('/')">🔮 Knowledge Nexus</div>
-        
-        <div class="toolbar">
-            <button class="icon-btn" @click="timeTravelMode = !timeTravelMode" :class="{active: timeTravelMode}">
-                ⏳ Time Travel
-            </button>
-            <button class="icon-btn" @click="pathfindingMode = !pathfindingMode" :class="{active: pathfindingMode}">
-                🧭 Pathfinding
-            </button>
-            <div class="divider"></div>
-            <button class="icon-btn" @click="triggerImport">📥 Import</button>
-            <input type="file" ref="fileInput" multiple accept=".md" style="display:none" @change="handleFileUpload" />
-            <button class="icon-btn" @click="triggerExport">📤 Export</button>
-            <button class="icon-btn danger" @click="handleLogout">Exit</button>
+  <Layout>
+    <div class="dashboard-content">
+        <header class="welcome-header glass-panel">
+            <div class="user-info">
+                <img :src="userInfo.avatar" class="avatar-lg" />
+                <div>
+                    <h1>早安，{{ userInfo.username }}</h1>
+                    <p>准备好探索今天的知识宇宙了吗？</p>
+                </div>
+            </div>
+            <button class="btn-primary" @click="router.push('/graph')">🚀 进入图谱空间</button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card glass-panel" style="--delay: 0.1s">
+                <div class="icon">🌟</div>
+                <div class="num">{{ stats.nodes }}</div>
+                <div class="label">知识节点</div>
+                <div class="bg-glow"></div>
+            </div>
+            <div class="stat-card glass-panel" style="--delay: 0.2s">
+                <div class="icon">🔗</div>
+                <div class="num">{{ stats.links }}</div>
+                <div class="label">思维连接</div>
+                <div class="bg-glow purple"></div>
+            </div>
+            <div class="stat-card glass-panel" style="--delay: 0.3s">
+                <div class="icon">👥</div>
+                <div class="num">{{ stats.users }}</div>
+                <div class="label">探索者</div>
+                <div class="bg-glow blue"></div>
+            </div>
         </div>
-    </header>
-
-    <!-- Time Travel Slider -->
-    <div v-if="timeTravelMode" class="time-slider glass-panel">
-        <span>Timeline</span>
-        <input type="range" v-model="timeProgress" min="0" max="100" />
+        
+        <!-- Placeholder for Activity Feed or Graph Preview -->
+        <div class="activity-section glass-panel">
+            <h3>📈由于您刚刚加入，暂无更多活动数据。建议您前往图谱页面添加一些新想法！</h3>
+        </div>
     </div>
-
-    <main class="graph-area">
-        <GraphView :graphData="displayData" @nodeClick="handleNodeClick" />
-    </main>
-
-    <Sidebar :node="selectedNode" />
-  </div>
+  </Layout>
 </template>
 
 <style scoped>
-.app-layout { position: relative; width: 100vw; height: 100vh; display: flex; flex-direction: column; }
-.top-bar { position: absolute; top: 10px; left: 10px; right: 10px; height: 60px; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
-.brand { font-weight: bold; cursor: pointer; color: var(--primary); }
-.toolbar { display: flex; gap: 10px; align-items: center; }
-.divider { width: 1px; height: 20px; background: var(--border); margin: 0 5px; }
-.icon-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
-.icon-btn:hover { border-color: var(--primary); color: white; }
-.icon-btn.active { background: var(--primary); color: black; border-color: var(--primary); }
-.icon-btn.danger:hover { border-color: #ff4757; color: #ff4757; }
-.graph-area { width: 100%; height: 100%; }
-.time-slider { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 400px; padding: 15px; display: flex; gap: 15px; align-items: center; z-index: 20; }
-.time-slider input { width: 100%; }
+.dashboard-content { height: 100%; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; padding-right: 5px; }
+
+.welcome-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px;
+    border-radius: 20px;
+}
+.user-info { display: flex; align-items: center; gap: 20px; }
+.avatar-lg { width: 80px; height: 80px; border-radius: 50%; border: 3px solid #00f2ea; }
+h1 { margin: 0; font-size: 2rem; }
+p { color: var(--text-muted); margin: 5px 0 0 0; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.stat-card {
+    position: relative;
+    padding: 30px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    animation: slideUp 0.6s ease-out backwards;
+    animation-delay: var(--delay);
+}
+.stat-card .icon { font-size: 2.5rem; margin-bottom: 10px; z-index: 2; }
+.stat-card .num { font-size: 3rem; font-weight: bold; z-index: 2; }
+.stat-card .label { color: var(--text-muted); z-index: 2; }
+.bg-glow { position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(0, 242, 234, 0.1) 0%, transparent 70%); z-index: 1; pointer-events: none; }
+.bg-glow.purple { background: radial-gradient(circle, rgba(112, 0, 255, 0.15) 0%, transparent 70%); }
+.bg-glow.blue { background: radial-gradient(circle, rgba(0, 100, 255, 0.15) 0%, transparent 70%); }
+
+.activity-section { flex: 1; padding: 30px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 </style>

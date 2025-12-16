@@ -28,10 +28,10 @@ const handleRegister = async () => {
             captchaCode: captchaCode.value,
             captchaKey: captchaKey.value
         });
-        alert('Registration successful! Please login.');
+        alert('注册成功！请登录。');
         router.push('/login');
     } catch (e) {
-        alert(e.response?.data?.message || 'Registration failed');
+        alert(e.response?.data?.message || '注册失败');
         loadCaptcha();
     }
 };
@@ -42,21 +42,21 @@ onMounted(loadCaptcha);
 <template>
   <div class="auth-container">
     <div class="auth-box glass-panel">
-        <h2>New Access ID</h2>
+        <h2>注册新账号</h2>
         <div class="form-group">
-            <label>Username</label>
+            <label>用户名</label>
             <input v-model="username" type="text" />
         </div>
         <div class="form-group">
-            <label>Password</label>
+            <label>密码</label>
             <input v-model="password" type="password" />
         </div>
         <div class="form-group captcha-group">
-            <input v-model="captchaCode" placeholder="Enter Code" />
-            <img :src="captchaImage" @click="loadCaptcha" title="Click to refresh" />
+            <input v-model="captchaCode" placeholder="输入验证码" />
+            <img :src="captchaImage" @click="loadCaptcha" title="点击刷新" />
         </div>
-        <button class="btn-primary full-width" @click="handleRegister">Create Account</button>
-        <p class="link" @click="router.push('/login')">Back to Login</p>
+        <button class="btn-primary full-width" @click="handleRegister">创建账号</button>
+        <p class="link" @click="router.push('/login')">返回登录</p>
     </div>
   </div>
 </template>

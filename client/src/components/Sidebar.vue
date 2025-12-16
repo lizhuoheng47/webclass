@@ -24,7 +24,7 @@ const askAI = async () => {
         });
         aiResponse.value = res.data.answer;
     } catch (e) {
-        aiResponse.value = "Error contacting AI service.";
+        aiResponse.value = "无法连接到 AI 服务。";
     } finally {
         isAiLoading.value = false;
     }
@@ -42,18 +42,18 @@ watch(() => props.node, () => {
     <div v-if="node" class="node-content">
         <h2>{{ node.title }}</h2>
         <div class="meta">
-            <span class="tag">{{ node.type || 'Concept' }}</span>
+            <span class="tag">{{ node.type || '概念' }}</span>
         </div>
-        <p class="desc">{{ node.content || 'No description available.' }}</p>
+        <p class="desc">{{ node.content || '暂无描述。' }}</p>
         
         <div class="divider"></div>
         
         <div class="ai-section">
-            <h3>🤖 AI Copilot</h3>
+            <h3>🤖 AI 智能助手</h3>
             <div class="chat-box">
-                <input v-model="userQuestion" placeholder="Ask AI about this node..." @keyup.enter="askAI" />
+                <input v-model="userQuestion" placeholder="关于此节点向 AI 提问..." @keyup.enter="askAI" />
                 <button class="btn-primary" @click="askAI" :disabled="isAiLoading">
-                    {{ isAiLoading ? 'Thinking...' : 'Ask' }}
+                    {{ isAiLoading ? '思考中...' : '提问' }}
                 </button>
             </div>
             <div v-if="aiResponse" class="ai-response markdown-body">
@@ -62,7 +62,7 @@ watch(() => props.node, () => {
         </div>
     </div>
     <div v-else class="empty-state">
-        <p>Select a node to view details or ask AI.</p>
+        <p>选择一个节点以查看详情或向 AI 提问。</p>
     </div>
   </div>
 </template>

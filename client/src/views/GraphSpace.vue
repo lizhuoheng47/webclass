@@ -1,0 +1,152 @@
+<script setup>
+import { ref, onMounted, computed, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import axios from 'axios';
+import GraphView from '../components/GraphView.vue';
+import Sidebar from '../components/Sidebar.vue';
+import Layout from '../components/Layout.vue';
+
+const router = useRouter();
+const graphData = ref({ nodes: [], links: [] });
+const selectedNode = ref(null);
+const fileInput = ref(null);
+
+// Time Travel State
+const timeTravelMode = ref(false);
+const timeProgress = ref(100);
+
+// Pathfinding State
+const pathfindingMode = ref(false);
+const startNodeId = ref(null);
+const endNodeId = ref(null);
+
+const fetchData = async () => {
+    try {
+        const res = await axios.get('/api/graph/data');
+        graphData.value = res.data;
+    } catch (e) {
+        console.error("Failed to fetch data");
+    }
+};
+
+
+
+const triggerImport = () => fileInput.value.click();
+
+const handleFileUpload = async (event) => {
+    const files = event.target.files;
+    if (!files.length) return;
+    
+    const formData = new FormData();
+    for (let i = 0; i < files.length; i++) {
+        formData.append('file', files[i]);
+    }
+    
+    try {
+        await axios.post('/api/files/import', formData);
+        alert('导入成功！');
+        fetchData();
+    } catch (e) {
+        alert('导入失败');
+    }
+};
+
+const triggerExport = () => {
+    window.location.href = 'http://localhost:8080/api/files/export';
+};
+
+// Filtered data for Time Travel
+const displayData = computed(() => {
+    if (!timeTravelMode.value) return graphData.value;
+    
+    // Sort nodes by time (assuming ID is proxy for time or use createdAt)
+    const allNodes = [...graphData.value.nodes].sort((a,b) => a.id - b.id);
+    const splitIndex = Math.floor((timeProgress.value / 100) * allNodes.length);
+    const visibleNodes = allNodes.slice(0, splitIndex);
+    const visibleNodeIds = new Set(visibleNodes.map(n => n.id));
+    
+    const visibleLinks = graphData.value.links.filter(l => 
+        visibleNodeIds.has(l.sourceId) && visibleNodeIds.has(l.targetId)
+    );
+    
+    return { nodes: visibleNodes, links: visibleLinks };
+});
+
+const handleNodeClick = async (node) => {
+    if (pathfindingMode.value) {
+        if (!startNodeId.value) {
+            startNodeId.value = node.id;
+            alert(`起点已设置: ${node.title}。请点击另一个节点以寻找路径。`);
+        } else {
+            endNodeId.value = node.id;
+            alert(`终点已设置: ${node.title}。正在计算路径...`);
+            // Call API
+            try {
+                const res = await axios.get(`/api/graph/path?startId=${startNodeId.value}&endId=${endNodeId.value}`);
+                // TODO: Highlight path (For now just log/alert)
+                const names = res.data.map(n => n.title).join(' -> ');
+                alert(`发现路径: ${names}`);
+                startNodeId.value = null;
+                endNodeId.value = null;
+                pathfindingMode.value = false;
+            } catch (e) {
+                alert("未找到路径。");
+            }
+        }
+    } else {
+        selectedNode.value = node;
+    }
+};
+
+onMounted(fetchData);
+</script>
+
+<template>
+  <Layout>
+    <div class="graph-page-container">
+        <!-- Toolbar (Floating) -->
+        <div class="glass-panel toolbar-floating">
+            <div class="toolbar-group">
+                <button class="icon-btn" @click="timeTravelMode = !timeTravelMode" :class="{active: timeTravelMode}">
+                    ⏳ 时空回放
+                </button>
+                <button class="icon-btn" @click="pathfindingMode = !pathfindingMode" :class="{active: pathfindingMode}">
+                    🧭 路径探索
+                </button>
+            </div>
+            <div class="divider"></div>
+            <div class="toolbar-group">
+                <button class="icon-btn" @click="triggerImport">📥 导入</button>
+                <input type="file" ref="fileInput" multiple accept=".md" style="display:none" @change="handleFileUpload" />
+                <button class="icon-btn" @click="triggerExport">📤 导出</button>
+            </div>
+        </div>
+
+        <!-- Time Travel Slider -->
+        <div v-if="timeTravelMode" class="time-slider glass-panel">
+            <span>时间轴</span>
+            <input type="range" v-model="timeProgress" min="0" max="100" />
+        </div>
+
+        <main class="graph-area">
+            <GraphView :graphData="displayData" @nodeClick="handleNodeClick" />
+        </main>
+
+        <Sidebar :node="selectedNode" />
+    </div>
+  </Layout>
+</template>
+
+<style scoped>
+.graph-page-container { position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; }
+.toolbar-floating { position: absolute; top: 20px; left: 20px; z-index: 20; display: flex; align-items: center; padding: 10px 20px; gap: 15px; border-radius: 12px; }
+.toolbar-group { display: flex; gap: 10px; }
+.divider { width: 1px; height: 20px; background: var(--border); }
+.icon-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
+.icon-btn:hover { border-color: var(--primary); color: white; }
+.icon-btn.active { background: var(--primary); color: black; border-color: var(--primary); }
+
+.graph-area { width: 100%; height: 100%; }
+.time-slider { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 400px; padding: 15px; display: flex; gap: 15px; align-items: center; z-index: 20; }
+.time-slider input { width: 100%; }
+</style>

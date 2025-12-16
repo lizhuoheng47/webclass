@@ -6,30 +6,30 @@ const router = useRouter();
 <template>
   <div class="home-container">
     <div class="hero">
-        <h1 class="glitch" data-text="KNOWLEDGE NEXUS">KNOWLEDGE NEXUS</h1>
-        <p class="subtitle">Your Digital Second Brain, Visualized.</p>
+        <h1 class="glitch" data-text="知识星图">知识星图 (Knowledge Nexus)</h1>
+        <p class="subtitle">您的数字大脑，可视化呈现。</p>
         
         <div class="features">
             <div class="feature-card">
                 <div class="icon">🕸️</div>
-                <h3>Dynamic Graph</h3>
-                <p>Interactive force-directed visualization of your concepts.</p>
+                <h3>动态图谱</h3>
+                <p>交互式力导向图，直观展示您的知识概念。</p>
             </div>
             <div class="feature-card">
                 <div class="icon">🤖</div>
-                <h3>AI Copilot</h3>
-                <p>Integrated AI assistance for context-aware learning.</p>
+                <h3>AI 智能助手</h3>
+                <p>集成 AI 辅助，提供上下文感知的学习支持。</p>
             </div>
             <div class="feature-card">
                 <div class="icon">⏳</div>
-                <h3>Time Travel</h3>
-                <p>Replay the evolution of your knowledge base.</p>
+                <h3>时空回放</h3>
+                <p>重演知识库的演化历程。</p>
             </div>
         </div>
         
         <div class="actions">
-            <button class="btn-primary" @click="router.push('/login')">Enter System</button>
-            <button class="btn-secondary" @click="router.push('/register')">Join Network</button>
+            <button class="btn-primary" @click="router.push('/login')">进入系统</button>
+            <button class="btn-secondary" @click="router.push('/register')">加入网络</button>
         </div>
     </div>
   </div>

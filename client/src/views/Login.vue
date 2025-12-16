@@ -31,7 +31,7 @@ const handleLogin = async () => {
         localStorage.setItem('token', res.data.token);
         router.push('/dashboard');
     } catch (e) {
-        alert(e.response?.data?.message || 'Login failed');
+        alert(e.response?.data?.message || '登录失败');
         loadCaptcha(); // Refresh captcha on failure
     }
 };
@@ -42,21 +42,21 @@ onMounted(loadCaptcha);
 <template>
   <div class="auth-container">
     <div class="auth-box glass-panel">
-        <h2>System Login</h2>
+        <h2>系统登录</h2>
         <div class="form-group">
-            <label>Username</label>
+            <label>用户名</label>
             <input v-model="username" type="text" />
         </div>
         <div class="form-group">
-            <label>Password</label>
+            <label>密码</label>
             <input v-model="password" type="password" />
         </div>
         <div class="form-group captcha-group">
-            <input v-model="captchaCode" placeholder="Enter Code" />
-            <img :src="captchaImage" @click="loadCaptcha" title="Click to refresh" />
+            <input v-model="captchaCode" placeholder="输入验证码" />
+            <img :src="captchaImage" @click="loadCaptcha" title="点击刷新" />
         </div>
-        <button class="btn-primary full-width" @click="handleLogin">Access Dashboard</button>
-        <p class="link" @click="router.push('/register')">No account? Register</p>
+        <button class="btn-primary full-width" @click="handleLogin">进入看板</button>
+        <p class="link" @click="router.push('/register')">没有账号？去注册</p>
     </div>
   </div>
 </template>
