@@ -11,6 +11,7 @@ import com.knowledgegraph.server.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -78,6 +79,42 @@ public class AuthController {
         response.setToken(token);
         response.setMessage("Registration successful");
         return response;
+    }
+
+    @PostMapping("/forgot-password")
+    public Map<String, String> forgotPassword(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
+        User user = userMapper.findByUsername(username);
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
+
+        // Mock Token Generation
+        String resetToken = IdUtil.simpleUUID().substring(0, 6).toUpperCase();
+        // In prod, save this token to Redis with expiration
+        CAPTCHA_STORE.put("RESET_" + username, resetToken);
+
+        Map<String, String> res = new HashMap<>();
+        res.put("token", resetToken);
+        return res;
+    }
+
+    @PostMapping("/reset-password")
+    public void resetPassword(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
+        String token = body.get("token");
+        String newPassword = body.get("newPassword");
+
+        String storedToken = CAPTCHA_STORE.get("RESET_" + username);
+        if (storedToken == null || !storedToken.equals(token)) {
+            throw new RuntimeException("Invalid or expired token");
+        }
+
+        User user = userMapper.findByUsername(username);
+        user.setPassword(newPassword);
+        userMapper.update(user);
+
+        CAPTCHA_STORE.remove("RESET_" + username);
     }
 
     private void validateCaptcha(String key, String code) {

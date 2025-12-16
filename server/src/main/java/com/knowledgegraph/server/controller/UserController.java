@@ -46,9 +46,31 @@ public class UserController {
         response.put("id", user.getId());
         response.put("username", user.getUsername());
         response.put("createdAt", user.getCreatedAt());
-        // Generate DiceBear Avatar URL
-        response.put("avatar", "https://api.dicebear.com/7.x/identicon/svg?seed=" + user.getUsername());
+        // Use uploaded avatar or fallback to DiceBear
+        if (user.getAvatar() != null && !user.getAvatar().isEmpty()) {
+            response.put("avatar", user.getAvatar());
+        } else {
+            response.put("avatar", "https://api.dicebear.com/7.x/identicon/svg?seed=" + user.getUsername());
+        }
         return response;
+    }
+
+    @PostMapping("/avatar")
+    public Map<String, String> uploadAvatar(@RequestHeader("Authorization") String authHeader,
+            @RequestBody Map<String, String> body) {
+        User user = getUserFromToken(authHeader);
+        String avatarUrl = body.get("avatarUrl"); // In real app, handle multipart file here
+        // For this demo, we assume client sends a base64 string or we just store the
+        // URL
+        // To be consistent with the "Upload" feature requirement, let's assume we
+        // receive a Base64 string from client
+
+        user.setAvatar(avatarUrl);
+        userMapper.update(user);
+
+        Map<String, String> res = new HashMap<>();
+        res.put("message", "Updated");
+        return res;
     }
 
     @GetMapping("/stats")

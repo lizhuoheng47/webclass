@@ -17,7 +17,8 @@
     <update id="update">
         UPDATE users SET 
             username = #{username},
-            password = #{password}
+            password = #{password},
+            avatar = #{avatar}
         WHERE id = #{id}
     </update>
     

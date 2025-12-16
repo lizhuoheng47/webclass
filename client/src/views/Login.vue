@@ -56,7 +56,10 @@ onMounted(loadCaptcha);
             <img :src="captchaImage" @click="loadCaptcha" title="点击刷新" />
         </div>
         <button class="btn-primary full-width" @click="handleLogin">进入看板</button>
-        <p class="link" @click="router.push('/register')">没有账号？去注册</p>
+        <div class="links">
+            <p class="link" @click="router.push('/register')">没有账号？去注册</p>
+            <p class="link" @click="router.push('/forgot-password')">忘记密码？</p>
+        </div>
     </div>
   </div>
 </template>
@@ -75,7 +78,9 @@ onMounted(loadCaptcha);
 .full-width { width: 100%; margin-top: 20px; }
 .captcha-group { display: flex; gap: 10px; }
 .captcha-group img { height: 38px; cursor: pointer; border-radius: 4px; }
-.link { text-align: center; margin-top: 10px; cursor: pointer; color: var(--text-muted); font-size: 0.9rem; }
+.links { display: flex; justify-content: space-between; margin-top: 15px; }
+.link { cursor: pointer; color: var(--text-muted); font-size: 0.9rem; transition: color 0.2s; }
+.link:hover { color: var(--primary); }
 .form-group { margin-bottom: 15px; }
 label { display: block; margin-bottom: 5px; color: var(--text-muted); }
 </style>

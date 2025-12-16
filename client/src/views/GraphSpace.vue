@@ -98,6 +98,27 @@ const handleNodeClick = async (node) => {
     }
 };
 
+const showAddNodeModal = ref(false);
+const newNodeForm = ref({ title: '', content: '' });
+
+const createNode = async () => {
+    if (!newNodeForm.value.title) return alert('标题不能为空');
+    try {
+        await axios.post('/api/nodes', {
+            title: newNodeForm.value.title,
+            content: newNodeForm.value.content,
+            type: 'manual',
+            weight: 1
+        });
+        alert('节点创建成功！');
+        showAddNodeModal.value = false;
+        newNodeForm.value = { title: '', content: '' };
+        fetchData();
+    } catch (e) {
+        alert('创建失败');
+    }
+};
+
 onMounted(fetchData);
 </script>
 
@@ -116,6 +137,7 @@ onMounted(fetchData);
             </div>
             <div class="divider"></div>
             <div class="toolbar-group">
+                <button class="icon-btn" @click="showAddNodeModal = true">➕ 添加</button>
                 <button class="icon-btn" @click="triggerImport">📥 导入</button>
                 <input type="file" ref="fileInput" multiple accept=".md" style="display:none" @change="handleFileUpload" />
                 <button class="icon-btn" @click="triggerExport">📤 导出</button>
@@ -133,6 +155,25 @@ onMounted(fetchData);
         </main>
 
         <Sidebar :node="selectedNode" />
+
+        <!-- Add Node Modal -->
+        <div v-if="showAddNodeModal" class="modal-overlay" @click.self="showAddNodeModal = false">
+            <div class="modal-content glass-panel">
+                <h3>创建新节点</h3>
+                <div class="form-group">
+                    <label>标题</label>
+                    <input v-model="newNodeForm.title" placeholder="节点名称" />
+                </div>
+                <div class="form-group">
+                    <label>内容</label>
+                    <textarea v-model="newNodeForm.content" placeholder="支持 Markdown 格式..." rows="5"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-primary" @click="createNode">创建</button>
+                    <button class="icon-btn" @click="showAddNodeModal = false">取消</button>
+                </div>
+            </div>
+        </div>
     </div>
   </Layout>
 </template>
@@ -149,4 +190,10 @@ onMounted(fetchData);
 .graph-area { width: 100%; height: 100%; }
 .time-slider { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 400px; padding: 15px; display: flex; gap: 15px; align-items: center; z-index: 20; }
 .time-slider input { width: 100%; }
+
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.3); z-index: 100; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+.modal-content { width: 400px; padding: 30px; display: flex; flex-direction: column; gap: 15px; }
+.modal-content textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); resize: vertical; font-family: inherit; }
+.modal-content textarea:focus { background: white; border-color: var(--primary); outline: none; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
 </style>

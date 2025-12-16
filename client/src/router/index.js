@@ -5,11 +5,13 @@ import Register from '../views/Register.vue';
 import Dashboard from '../views/Dashboard.vue';
 import GraphSpace from '../views/GraphSpace.vue';
 import UserProfile from '../views/UserProfile.vue';
+import ForgotPassword from '../views/ForgotPassword.vue';
 
 const routes = [
     { path: '/', component: Home },
     { path: '/login', component: Login },
     { path: '/register', component: Register },
+    { path: '/forgot-password', component: ForgotPassword },
     { path: '/dashboard', component: Dashboard },
     { path: '/graph', component: GraphSpace },
     { path: '/profile', component: UserProfile }

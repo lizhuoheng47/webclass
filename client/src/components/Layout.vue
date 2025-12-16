@@ -58,7 +58,7 @@ const currentPath = computed(() => route.path);
     height: 100vh;
     width: 100vw;
     overflow: hidden;
-    background: radial-gradient(circle at 10% 20%, #1a1b26 0%, black 100%);
+    background: var(--bg-gradient);
 }
 
 .sidebar {
@@ -74,11 +74,11 @@ const currentPath = computed(() => route.path);
 .brand {
     font-size: 1.5rem;
     font-weight: bold;
-    background: linear-gradient(90deg, #00f2ea, #7000ff);
+    background: linear-gradient(90deg, #007aff, #5856d6);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     padding-bottom: 30px;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
     margin-bottom: 20px;
 }
 
@@ -106,9 +106,9 @@ const currentPath = computed(() => route.path);
 }
 
 .menu-item.active {
-    background: linear-gradient(90deg, rgba(0, 242, 234, 0.1), transparent);
-    border-left: 3px solid #00f2ea;
-    color: #00f2ea;
+    background: rgba(0, 122, 255, 0.1);
+    border-left: 3px solid var(--primary);
+    color: var(--primary);
     padding-left: 13px; /* Compensate border */
 }
 

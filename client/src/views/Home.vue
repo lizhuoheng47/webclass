@@ -42,15 +42,14 @@ const router = useRouter();
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at center, #1a1b26 0%, #000 100%);
-    color: white;
+    color: var(--text-main);
     text-align: center;
 }
 
 .hero h1 {
     font-size: 4rem;
-    letter-spacing: 10px;
-    background: linear-gradient(to right, #00f2ea, #7000ff);
+    letter-spacing: 1px;
+    background: linear-gradient(to right, #007aff, #5856d6);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 1rem;
@@ -58,7 +57,7 @@ const router = useRouter();
 
 .subtitle {
     font-size: 1.5rem;
-    color: #8b9bb4;
+    color: var(--text-muted);
     margin-bottom: 4rem;
 }
 
@@ -69,18 +68,19 @@ const router = useRouter();
 }
 
 .feature-card {
-    background: rgba(255,255,255,0.05);
+    background: rgba(255,255,255,0.4);
     padding: 2rem;
     border-radius: 16px;
     width: 200px;
     backdrop-filter: blur(10px);
     transition: transform 0.3s;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.8);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
 }
 
 .feature-card:hover {
     transform: translateY(-10px);
-    border-color: #00f2ea;
+    border-color: var(--primary);
 }
 
 .feature-card .icon {

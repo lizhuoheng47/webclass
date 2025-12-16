@@ -52,6 +52,33 @@ const updatePassword = async () => {
     }
 };
 
+const triggerAvatarUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = async () => {
+            try {
+                const token = localStorage.getItem('token');
+                // Use Base64 string as avatar URL (For demo simplicity)
+                await axios.post('/api/user/avatar', { avatarUrl: reader.result }, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                alert('头像更新成功！');
+                loadUser();
+            } catch(e) {
+                alert('上传失败');
+            }
+        };
+    };
+    input.click();
+};
+
 onMounted(loadUser);
 </script>
 
@@ -59,7 +86,10 @@ onMounted(loadUser);
   <Layout>
     <div class="profile-container">
         <div class="profile-header glass-panel">
-            <img :src="user.avatar" class="avatar-xl" />
+            <div class="avatar-wrapper" @click="triggerAvatarUpload">
+                <img :src="user.avatar" class="avatar-xl" />
+                <div class="avatar-overlay">更换</div>
+            </div>
             <div class="header-info">
                 <h2>{{ user.username }}</h2>
                 <p class="uid">UID: {{ user.id }} | 加入时间: {{ user.createdAt }}</p>
@@ -99,7 +129,10 @@ onMounted(loadUser);
 <style scoped>
 .profile-container { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 .profile-header { display: flex; align-items: center; gap: 30px; padding: 40px; border-radius: 20px; }
-.avatar-xl { width: 100px; height: 100px; border-radius: 50%; border: 4px solid #00f2ea; box-shadow: 0 0 20px rgba(0, 242, 234, 0.3); }
+.avatar-wrapper { position: relative; cursor: pointer; border-radius: 50%; overflow: hidden; }
+.avatar-xl { width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--primary); box-shadow: 0 0 20px rgba(0, 122, 255, 0.3); object-fit: cover; }
+.avatar-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); color: white; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; font-size: 0.9rem; }
+.avatar-wrapper:hover .avatar-overlay { opacity: 1; }
 .header-info h2 { font-size: 2rem; margin: 0 0 10px 0; }
 .uid { color: var(--text-muted); margin: 0; }
 

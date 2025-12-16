@@ -1,7 +1,7 @@
 /*
  * Visual Knowledge Graph System - Database Schema
  * Database: knowledge_graph
- * Version: 2.0
+ * Version: 4.1
  */
 
 SET NAMES utf8mb4;
@@ -16,7 +16,8 @@ DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
     `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'User ID',
     `username` varchar(50) COLLATE utf8mb4_general_ci NOT NULL COMMENT 'Login Username',
-    `password` varchar(255) COLLATE utf8mb4_general_ci NOT NULL COMMENT 'Hashed Password',
+    `password` varchar(255) COLLATE utf8mb4_general_ci NOT NULL COMMENT 'Password',
+    `avatar` longtext COLLATE utf8mb4_general_ci COMMENT 'User Avatar (Base64 or URL)',
     `created_at` datetime DEFAULT CURRENT_TIMESTAMP COMMENT 'Creation Time',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_username` (`username`)
@@ -85,11 +86,10 @@ CREATE TABLE `node_tags` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
 
 -- ----------------------------
--- Data Initialization (Optional Demo Data)
+-- Data Initialization
 -- ----------------------------
 INSERT INTO
     `users` (`username`, `password`)
 VALUES ('admin', 'admin123');
--- Note: Password logic in code might expect raw or hash based on implementation
 
 SET FOREIGN_KEY_CHECKS = 1;
