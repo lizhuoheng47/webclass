@@ -1,37 +1,54 @@
-# 高级知识图谱系统 - 运行指南
+# 高级知识图谱系统 - 全功能运行指南
 
-## 1. 核心更新 (Core Updates)
-系统已根据要求进行了全面升级，集成了 AI 模型接口，并采用了极具视觉冲击力的**深空黑 + 玻璃拟态**设计。
-
-### 后端 (Backend)
-- **配置迁移**: 已切换为 `application.yml`。
-- **功能增强**: 新增 `Link` (关联) 和 `Tag` (标签) 实体及接口。
-- **AI 集成**: 实现了 `AIService`，支持调用 OpenAI 接口（目前在无 Key 状态下提供智能模拟回复）。
-
-### 前端 (Frontend)
-- **设计**: "Knowledge Nexus" 风格，全屏沉浸式体验。
-- **核心组件**: ECharts 力导向图、悬浮玻璃面板、AI 对话侧边栏。
+## 1. 新增功能特性 (Phase 2 Update)
+系统已完成深度升级，包含以下亮点：
+- **🔐 安全认证**: JWT + 图形验证码登录/注册。
+- **🚀 极速性能**: 后端集成 Caffeine 缓存，微秒级数据读取。
+- **🧪 知识实验**:
+    - **寻路算法 (Pathfinding)**: 自动计算两点间的最短关联路径。
+    - **时空回放 (Time Travel)**: 拖动滑块，重演知识库的演化历史。
+- **📂 数据便携**: 支持 Markdown 文件的批量导入与 zip 导出。
+- **✨ 门户首页**: 炫酷的 "Knowledge Nexus" 启动页。
 
 ## 2. 启动步骤 (Start Up)
 
-### 后端
-1. 确保 MySQL 数据库 `knowledge_graph` 存在。
-2. 运行后端：
+### 后端 (Backend)
+1. 确保 MySQL 数据库 `knowledge_graph` 存在，并已创建 `users`, `nodes`, `links` 表。
+   *(注意：MyBatis 需要数据库表存在，若无自动建表脚本，请参考下方手动建表)*
+2. **新增建表语句 (User)**:
+   ```sql
+   CREATE TABLE users (
+       id BIGINT AUTO_INCREMENT PRIMARY KEY,
+       username VARCHAR(50) UNIQUE NOT NULL,
+       password VARCHAR(255) NOT NULL,
+       created_at DATETIME
+   );
+   ```
+3. 启动后端：
    ```bash
    cd f:\webclass\server
    mvn spring-boot:run
    ```
-   *注意：如果需要真实的 AI 回答，请在 `server/src/main/resources/application.yml` 中填入你的 OpenAI API Key。*
 
-### 前端
-1. 运行前端：
+### 前端 (Frontend)
+1. **安装新依赖** (Vue Router):
    ```bash
    cd f:\webclass\client
+   npm install vue-router
+   ```
+   *(我也已经为您运行了安装命令)*
+2. 启动前端：
+   ```bash
    npm run dev
    ```
-2. 浏览器访问：`http://localhost:5173`
+3. 浏览器访问：`http://localhost:5173`
 
-## 3. 功能体验
-1. **图谱漫游**: 鼠标滚轮缩放，拖拽节点感受物理引擎的斥力效果。
-2. **查看详情**: 点击任意节点，右侧会滑出玻璃面板显示详情。
-3. **AI 问答**: 在详情面板中，尝试点击 "Ask" 按钮（输入框留空或输入问题），体验上下文感知的 AI 回复。如果是 Demo 模式，系统会展示一段模拟的高质量回答。
+## 3. 功能操作指引
+1. **首页**: 点击 "Enter System" 或 "Join Network"。
+2. **注册/登录**:
+   - 输入用户名密码。
+   - **点击验证码图片**可刷新，输入对应的 5 位字符。
+3. **Dashboard (看板)**:
+   - **导入**: 点击 "Import"，选择多个 `.md` 文件上传。
+   - **寻路**: 点击工具栏 "Pathfinding" -> 点击起点 -> 点击终点 -> 弹窗显示路径。
+   - **回放**: 点击 "Time Travel"，底部出现滑块，拖动查看演变。
