@@ -20,7 +20,18 @@ public class GraphController {
 
     @GetMapping("/graph/data")
     public GraphData getGraphData() {
-        return graphService.getGraphData();
+        GraphData data = graphService.getGraphData();
+        if (data.getNodes() != null && !data.getNodes().isEmpty()) {
+            System.out.println("GraphData nodes count: " + data.getNodes().size());
+            System.out.println("First node content: " + data.getNodes().get(0).getContent());
+            // Check specifically for ID 3 if relevant, or just debug generally
+            data.getNodes().forEach(n -> {
+                if ("Spring Boot".equals(n.getTitle()) || n.getId() == 3L) {
+                    System.out.println("Node " + n.getId() + " (" + n.getTitle() + ") Content: " + n.getContent());
+                }
+            });
+        }
+        return data;
     }
 
     @PostMapping("/ai/ask")

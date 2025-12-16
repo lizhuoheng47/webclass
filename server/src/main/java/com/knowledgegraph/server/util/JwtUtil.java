@@ -15,7 +15,10 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
-    private final SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    // Use a fixed key for persistence across restarts
+    // Must be at least 256 bits (32 chars)
+    private final String SECRET_STRING = "knowledge_graph_secret_key_1234567890_change_me_in_prod";
+    private final SecretKey key = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     private final long EXPIRATION_TIME = 1000 * 60 * 60 * 10; // 10 hours
 
     public String generateToken(String username) {

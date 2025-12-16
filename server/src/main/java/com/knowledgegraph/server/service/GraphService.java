@@ -15,7 +15,8 @@ public class GraphService {
     @Autowired
     private LinkMapper linkMapper;
 
-    @org.springframework.cache.annotation.Cacheable("graphData")
+    // @org.springframework.cache.annotation.Cacheable("graphData") - Disabled for
+    // dev updates
     public GraphData getGraphData() {
         return GraphData.builder()
                 .nodes(nodeMapper.findAll())

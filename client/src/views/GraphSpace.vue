@@ -10,6 +10,24 @@ const router = useRouter();
 const graphData = ref({ nodes: [], links: [] });
 const selectedNode = ref(null);
 const fileInput = ref(null);
+const chartRef = ref(null);
+
+// Search State
+const searchQuery = ref('');
+const searchResults = computed(() => {
+    if (!searchQuery.value) return [];
+    const q = searchQuery.value.toLowerCase();
+    return graphData.value.nodes.filter(n => 
+        (n.title && n.title.toLowerCase().includes(q)) || 
+        (n.content && n.content.toLowerCase().includes(q))
+    );
+});
+
+const handleSearchSelect = (node) => {
+    selectedNode.value = node;
+    chartRef.value.highlightNode(node.id);
+    searchQuery.value = ''; // Clear search
+};
 
 // Time Travel State
 const timeTravelMode = ref(false);
@@ -19,6 +37,10 @@ const timeProgress = ref(100);
 const pathfindingMode = ref(false);
 const startNodeId = ref(null);
 const endNodeId = ref(null);
+
+// Link Creation State
+const linkCreationMode = ref(false);
+const linkSourceNode = ref(null);
 
 const fetchData = async () => {
     try {
@@ -73,7 +95,30 @@ const displayData = computed(() => {
 });
 
 const handleNodeClick = async (node) => {
-    if (pathfindingMode.value) {
+    if (linkCreationMode.value) {
+        if (!linkSourceNode.value) {
+            linkSourceNode.value = node;
+            alert(`已选择起点: ${node.title}。请点击另一个节点以建立连接。`);
+        } else {
+            if (linkSourceNode.value.id === node.id) {
+                alert("不能连接自己！");
+                return;
+            }
+            try {
+                await axios.post('/api/links', {
+                    sourceId: linkSourceNode.value.id,
+                    targetId: node.id,
+                    relationType: 'manual'
+                });
+                alert(`连接成功: ${linkSourceNode.value.title} -> ${node.title}`);
+                linkSourceNode.value = null;
+                // linkCreationMode.value = false; // Optional: keep mode on for multiple links
+                fetchData();
+            } catch (e) {
+                alert("连接失败");
+            }
+        }
+    } else if (pathfindingMode.value) {
         if (!startNodeId.value) {
             startNodeId.value = node.id;
             alert(`起点已设置: ${node.title}。请点击另一个节点以寻找路径。`);
@@ -119,6 +164,11 @@ const createNode = async () => {
     }
 };
 
+const handleNodeUpdate = (updatedNode) => {
+    selectedNode.value = { ...selectedNode.value, ...updatedNode };
+    fetchData();
+};
+
 onMounted(fetchData);
 </script>
 
@@ -127,6 +177,18 @@ onMounted(fetchData);
     <div class="graph-page-container">
         <!-- Toolbar (Floating) -->
         <div class="glass-panel toolbar-floating">
+            <div class="search-box">
+                <input v-model="searchQuery" placeholder="🔍 搜索节点..." />
+                <div v-if="searchQuery" class="search-results glass-panel">
+                     <div v-for="node in searchResults" :key="node.id" class="result-item" @click="handleSearchSelect(node)">
+                         {{ node.title }}
+                     </div>
+                     <div v-if="searchResults.length === 0" class="result-item empty">无结果</div>
+                </div>
+            </div>
+            
+            <div class="divider"></div>
+            
             <div class="toolbar-group">
                 <button class="icon-btn" @click="timeTravelMode = !timeTravelMode" :class="{active: timeTravelMode}">
                     ⏳ 时空回放
@@ -137,6 +199,9 @@ onMounted(fetchData);
             </div>
             <div class="divider"></div>
             <div class="toolbar-group">
+                <button class="icon-btn" @click="linkCreationMode = !linkCreationMode; linkSourceNode = null" :class="{active: linkCreationMode}">
+                    🔗 连线
+                </button>
                 <button class="icon-btn" @click="showAddNodeModal = true">➕ 添加</button>
                 <button class="icon-btn" @click="triggerImport">📥 导入</button>
                 <input type="file" ref="fileInput" multiple accept=".md" style="display:none" @change="handleFileUpload" />
@@ -151,10 +216,10 @@ onMounted(fetchData);
         </div>
 
         <main class="graph-area">
-            <GraphView :graphData="displayData" @nodeClick="handleNodeClick" />
+            <GraphView ref="chartRef" :graphData="displayData" @nodeClick="handleNodeClick" />
         </main>
 
-        <Sidebar :node="selectedNode" />
+        <Sidebar :node="selectedNode" @nodeUpdated="handleNodeUpdate" />
 
         <!-- Add Node Modal -->
         <div v-if="showAddNodeModal" class="modal-overlay" @click.self="showAddNodeModal = false">
@@ -181,6 +246,12 @@ onMounted(fetchData);
 <style scoped>
 .graph-page-container { position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; }
 .toolbar-floating { position: absolute; top: 20px; left: 20px; z-index: 20; display: flex; align-items: center; padding: 10px 20px; gap: 15px; border-radius: 12px; }
+.search-box { position: relative; width: 200px; }
+.search-results { position: absolute; top: 100%; left: 0; width: 100%; margin-top: 10px; padding: 10px 0; max-height: 300px; overflow-y: auto; background: var(--glass-bg); backdrop-filter: blur(10px); }
+.result-item { padding: 8px 15px; cursor: pointer; transition: background 0.2s; }
+.result-item:hover { background: rgba(0,0,0,0.05); color: var(--primary); }
+.result-item.empty { color: var(--text-muted); cursor: default; }
+
 .toolbar-group { display: flex; gap: 10px; }
 .divider { width: 1px; height: 20px; background: var(--border); }
 .icon-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }

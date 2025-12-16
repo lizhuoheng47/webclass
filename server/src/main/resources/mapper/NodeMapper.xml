@@ -15,13 +15,15 @@
     </insert>
 
     <update id="update">
-        UPDATE nodes SET 
-            title = #{title}, 
-            content = #{content}, 
-            type = #{type}, 
-            weight = #{weight}, 
-            progress = #{progress}, 
+        UPDATE nodes
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="progress != null">progress = #{progress},</if>
             updated_at = NOW()
+        </set>
         WHERE id = #{id}
     </update>
 

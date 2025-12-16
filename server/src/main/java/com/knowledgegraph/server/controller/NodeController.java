@@ -32,8 +32,12 @@ public class NodeController {
 
     @PutMapping("/{id}")
     public void updateNode(@PathVariable Long id, @RequestBody Node node) {
+        System.out.println("Updating Node ID: " + id);
+        System.out.println("Title: " + node.getTitle());
+        System.out.println("ContentLength: " + (node.getContent() != null ? node.getContent().length() : "null"));
         node.setId(id);
-        nodeMapper.update(node);
+        int rows = nodeMapper.update(node);
+        System.out.println("Rows updated: " + rows);
     }
 
     @DeleteMapping("/{id}")

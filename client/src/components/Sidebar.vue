@@ -6,9 +6,34 @@ const props = defineProps({
   node: Object
 });
 
+const emit = defineEmits(['nodeUpdated']);
+
 const isAiLoading = ref(false);
 const aiResponse = ref('');
 const userQuestion = ref('');
+
+const isEditing = ref(false);
+const editForm = ref({ title: '', content: '' });
+
+const startEdit = () => {
+    editForm.value = { ...props.node };
+    isEditing.value = true;
+};
+
+const cancelEdit = () => {
+    isEditing.value = false;
+};
+
+const saveEdit = async () => {
+    try {
+        await axios.put(`/api/nodes/${props.node.id}`, editForm.value);
+        emit('nodeUpdated', editForm.value); // Optimistic or trigger fetch
+        isEditing.value = false;
+        alert('保存成功');
+    } catch (e) {
+        alert('保存失败');
+    }
+};
 
 const askAI = async () => {
     if (!userQuestion.value) return;
@@ -30,21 +55,43 @@ const askAI = async () => {
     }
 };
 
-// Reset chat when node changes
+// Reset chat and edit mode when node changes
 watch(() => props.node, () => {
     aiResponse.value = '';
     userQuestion.value = '';
+    isEditing.value = false;
 });
 </script>
 
 <template>
   <div class="sidebar glass-panel">
     <div v-if="node" class="node-content">
-        <h2>{{ node.title }}</h2>
-        <div class="meta">
-            <span class="tag">{{ node.type || '概念' }}</span>
+        <div v-if="!isEditing">
+            <div class="header-row">
+                <h2>{{ node.title }}</h2>
+                <button class="icon-btn-sm" @click="startEdit" title="编辑">✏️</button>
+            </div>
+            <div class="meta">
+                <span class="tag">{{ node.type || '概念' }}</span>
+            </div>
+            <p class="desc">{{ node.content || '暂无描述。' }}</p>
         </div>
-        <p class="desc">{{ node.content || '暂无描述。' }}</p>
+        
+        <div v-else class="edit-mode">
+            <h3>编辑节点</h3>
+            <div class="form-group">
+                <label>标题</label>
+                <input v-model="editForm.title" />
+            </div>
+            <div class="form-group">
+                <label>内容</label>
+                <textarea v-model="editForm.content" rows="10"></textarea>
+            </div>
+            <div class="actions">
+                <button class="btn-primary" @click="saveEdit">保存</button>
+                <button class="icon-btn" @click="cancelEdit">取消</button>
+            </div>
+        </div>
         
         <div class="divider"></div>
         
@@ -91,7 +138,17 @@ watch(() => props.node, () => {
     color: var(--text-muted);
 }
 
-.desc { color: var(--text-main); margin-top: 20px; line-height: 1.6; }
+.desc { color: var(--text-main); margin-top: 20px; line-height: 1.6; white-space: pre-wrap; }
+
+.header-row { display: flex; justify-content: space-between; align-items: center; }
+.icon-btn-sm { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 5px; border-radius: 4px; transition: background 0.2s; }
+.icon-btn-sm:hover { background: rgba(0,0,0,0.1); }
+
+/* Edit Mode Styles */
+.edit-mode { display: flex; flex-direction: column; gap: 15px; }
+.edit-mode textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.5); font-family: inherit; resize: vertical; }
+.edit-mode textarea:focus { outline: none; border-color: var(--primary); background: white; }
+.actions { display: flex; gap: 10px; justify-content: flex-end; }
 
 .divider { height: 1px; background: var(--border); margin: 24px 0; }
 

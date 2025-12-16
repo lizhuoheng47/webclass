@@ -40,6 +40,7 @@ public class AuthController {
         AuthDtos.CaptchaResponse response = new AuthDtos.CaptchaResponse();
         response.setUuid(uuid);
         response.setImageBase64(lineCaptcha.getImageBase64Data());
+        System.out.println("Generated Captcha: " + code); // Debug logging
         return response;
     }
 
@@ -125,7 +126,7 @@ public class AuthController {
         if (storedCode == null) {
             throw new RuntimeException("Captcha expired");
         }
-        if (!storedCode.equalsIgnoreCase(code)) {
+        if (!storedCode.equalsIgnoreCase(code.trim())) {
             throw new RuntimeException("Invalid captcha");
         }
         CAPTCHA_STORE.remove(key); // One-time use

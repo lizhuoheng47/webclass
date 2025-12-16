@@ -12,7 +12,7 @@ public interface NodeMapper {
 
     void insert(Node node);
 
-    void update(Node node);
+    int update(Node node);
 
     void deleteById(Long id);
 }

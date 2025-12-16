@@ -29,8 +29,9 @@ const initChart = () => {
         label: {
           show: true,
           position: 'right',
-          color: '#fff',
-          fontSize: 14
+          color: '#2c3e50', // Dark text
+          fontSize: 14,
+          fontWeight: 'bold'
         },
         force: {
           repulsion: 400,
@@ -43,10 +44,9 @@ const initChart = () => {
           opacity: 0.7
         },
         itemStyle: {
-            // Gradient or specific colors can be set in data processing
-            color: '#00f2ea',
+            color: '#007aff', // Darker blue for light theme
             shadowBlur: 10,
-            shadowColor: 'rgba(0, 242, 234, 0.5)'
+            shadowColor: 'rgba(0, 122, 255, 0.5)'
         }
       }
     ]
@@ -67,11 +67,10 @@ watch(() => props.graphData, (newData) => {
   if (chartInstance && newData && newData.nodes) {
     // Transform data for ECharts
     const nodes = newData.nodes.map(n => ({
+      ...n, // Spread all properties (content, type, etc.)
       id: String(n.id),
       name: n.title,
-      // Map other properties if needed
       symbolSize: n.weight ? n.weight * 2 : 30, // Dynamic size
-      originalData: n
     }));
     
     const links = newData.links.map(l => ({
@@ -86,11 +85,22 @@ watch(() => props.graphData, (newData) => {
       }]
     });
   }
-});
+}, { deep: true, immediate: true });
 
 onMounted(() => {
   initChart();
 });
+
+const highlightNode = (nodeId) => {
+    if (!chartInstance) return;
+    chartInstance.dispatchAction({
+        type: 'focusNodeAdjacency',
+        seriesIndex: 0,
+        dataIndex: props.graphData.nodes.findIndex(n => n.id == nodeId)
+    });
+};
+
+defineExpose({ highlightNode });
 </script>
 
 <template>
