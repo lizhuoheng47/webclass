@@ -1,0 +1,9 @@
+com\knowledgegraph\system\dto\AuthDtos.class
+com\knowledgegraph\system\dto\AuthDtos$AuthResponse.class
+com\knowledgegraph\system\controller\AuthController.class
+com\knowledgegraph\system\entity\User.class
+com\knowledgegraph\system\dto\AuthDtos$RegisterRequest.class
+com\knowledgegraph\system\controller\UserController.class
+com\knowledgegraph\system\dto\AuthDtos$LoginRequest.class
+com\knowledgegraph\system\dto\AuthDtos$CaptchaResponse.class
+com\knowledgegraph\system\mapper\UserMapper.class

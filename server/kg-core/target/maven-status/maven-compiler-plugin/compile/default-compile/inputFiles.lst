@@ -1,0 +1,15 @@
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\entity\Link.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\mapper\NodeMapper.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\controller\FileController.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\controller\PathfindingController.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\controller\NodeController.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\mapper\LinkMapper.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\service\PathfindingService.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\dto\GraphData.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\dto\AIDtos.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\entity\Tag.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\controller\LinkController.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\service\AIService.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\controller\GraphController.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\entity\Node.java
+F:\webclass\server\kg-core\src\main\java\com\knowledgegraph\core\service\GraphService.java
