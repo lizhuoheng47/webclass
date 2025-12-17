@@ -7,12 +7,21 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="server" />
+        <module name="kg-system" />
+        <module name="kg-admin" />
+        <module name="kg-core" />
+        <module name="kg-common" />
+        <module name="kg-framework" />
       </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="kg-admin" options="-parameters" />
+      <module name="kg-common" options="-parameters" />
+      <module name="kg-core" options="-parameters" />
+      <module name="kg-framework" options="-parameters" />
+      <module name="kg-system" options="-parameters" />
       <module name="server" options="-parameters" />
     </option>
   </component>
