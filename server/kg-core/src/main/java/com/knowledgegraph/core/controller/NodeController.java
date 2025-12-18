@@ -1,7 +1,7 @@
 package com.knowledgegraph.core.controller;
 
 import com.knowledgegraph.core.entity.Node;
-import com.knowledgegraph.core.mapper.NodeMapper;
+import com.knowledgegraph.core.service.NodeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,35 +13,31 @@ import java.util.List;
 public class NodeController {
 
     @Autowired
-    private NodeMapper nodeMapper;
+    private NodeService nodeService;
 
-    @GetMapping
-    public List<Node> getAllNodes() {
-        return nodeMapper.findAll();
+    @GetMapping("/notebook/{notebookId}")
+    public List<Node> getNodesByNotebook(@PathVariable Long notebookId) {
+        return nodeService.getNodesByNotebookId(notebookId);
     }
 
     @GetMapping("/{id}")
     public Node getNodeById(@PathVariable Long id) {
-        return nodeMapper.findById(id);
+        return nodeService.getNodeById(id);
     }
 
     @PostMapping
-    public void createNode(@RequestBody Node node) {
-        nodeMapper.insert(node);
+    public Node createNode(@RequestBody Node node) {
+        return nodeService.createNode(node);
     }
 
     @PutMapping("/{id}")
-    public void updateNode(@PathVariable Long id, @RequestBody Node node) {
-        System.out.println("Updating Node ID: " + id);
-        System.out.println("Title: " + node.getTitle());
-        System.out.println("ContentLength: " + (node.getContent() != null ? node.getContent().length() : "null"));
+    public Node updateNode(@PathVariable Long id, @RequestBody Node node) {
         node.setId(id);
-        int rows = nodeMapper.update(node);
-        System.out.println("Rows updated: " + rows);
+        return nodeService.updateNode(node);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteNode(@PathVariable Long id) {
-        nodeMapper.deleteById(id);
+    public void deleteNode(@PathVariable Long id, @RequestParam(defaultValue = "false") boolean deleteChildren) {
+        nodeService.deleteNode(id, deleteChildren);
     }
 }

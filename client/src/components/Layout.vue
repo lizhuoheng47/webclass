@@ -8,6 +8,7 @@ const route = useRoute();
 const menuItems = [
     { name: '仪表盘', path: '/dashboard', icon: '📊' },
     { name: '知识图谱', path: '/graph', icon: '🕸️' },
+    { name: '笔记本', path: '/notebooks', icon: '📚' },
     { name: '个人中心', path: '/profile', icon: '👤' },
 ];
 

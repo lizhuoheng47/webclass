@@ -12,6 +12,13 @@ const selectedNode = ref(null);
 const fileInput = ref(null);
 const chartRef = ref(null);
 
+// Notebook Drill-down State
+const currentNotebookId = ref(null);
+const currentNotebookTitle = ref('');
+
+// Watch for notebook entry (if passed via props or route, though we are doing in-page now)
+
+
 // Search State
 const searchQuery = ref('');
 const searchResults = computed(() => {
@@ -44,11 +51,31 @@ const linkSourceNode = ref(null);
 
 const fetchData = async () => {
     try {
-        const res = await axios.get('/api/graph/data');
+        let url = '/api/graph/data';
+        if (currentNotebookId.value) {
+            url = `/api/graph/notebook/${currentNotebookId.value}`;
+        }
+        
+        const res = await axios.get(url);
         graphData.value = res.data;
+        
+        // Clear selection when switching views to avoid stale drawer
+        selectedNode.value = null;
     } catch (e) {
         console.error("Failed to fetch data");
     }
+};
+
+const enterNotebook = (notebookId, title) => {
+    currentNotebookId.value = notebookId;
+    currentNotebookTitle.value = title;
+    fetchData();
+};
+
+const exitNotebook = () => {
+    currentNotebookId.value = null;
+    currentNotebookTitle.value = '';
+    fetchData();
 };
 
 
@@ -95,70 +122,54 @@ const displayData = computed(() => {
 });
 
 const handleNodeClick = async (node) => {
+    // 连线模式处理
     if (linkCreationMode.value) {
         if (!linkSourceNode.value) {
             linkSourceNode.value = node;
-            alert(`已选择起点: ${node.title}。请点击另一个节点以建立连接。`);
+            // 提示用户选择终点
+            alert(`已选择起点: ${node.title}，请点击另一个节点作为终点`);
         } else {
             if (linkSourceNode.value.id === node.id) {
-                alert("不能连接自己！");
+                alert('不能连接同一个节点');
                 return;
             }
             try {
                 await axios.post('/api/links', {
-                    sourceId: linkSourceNode.value.id,
-                    targetId: node.id,
-                    relationType: 'manual'
+                    sourceId: linkSourceNode.value.rawId,
+                    targetId: node.rawId,
+                    notebookId: currentNotebookId.value || 0 // 如果在全局则可能为0
                 });
-                alert(`连接成功: ${linkSourceNode.value.title} -> ${node.title}`);
+                alert('连接创建成功！');
+                linkCreationMode.value = false;
                 linkSourceNode.value = null;
-                // linkCreationMode.value = false; // Optional: keep mode on for multiple links
                 fetchData();
             } catch (e) {
-                alert("连接失败");
+                alert('连线失败: ' + (e.response?.data?.message || e.message));
             }
         }
-    } else if (pathfindingMode.value) {
-        if (!startNodeId.value) {
-            startNodeId.value = node.id;
-            alert(`起点已设置: ${node.title}。请点击另一个节点以寻找路径。`);
-        } else {
-            endNodeId.value = node.id;
-            alert(`终点已设置: ${node.title}。正在计算路径...`);
-            // Call API
-            try {
-                const res = await axios.get(`/api/graph/path?startId=${startNodeId.value}&endId=${endNodeId.value}`);
-                // TODO: Highlight path (For now just log/alert)
-                const names = res.data.map(n => n.title).join(' -> ');
-                alert(`发现路径: ${names}`);
-                startNodeId.value = null;
-                endNodeId.value = null;
-                pathfindingMode.value = false;
-            } catch (e) {
-                alert("未找到路径。");
-            }
-        }
-    } else {
-        selectedNode.value = node;
+        return;
     }
+
+    // 普通点击：选择节点查看详情
+    selectedNode.value = node;
 };
 
 const showAddNodeModal = ref(false);
 const newNodeForm = ref({ title: '', content: '' });
 
+// CREATE NOTEBOOK instead of CREATE NODE
 const createNode = async () => {
     if (!newNodeForm.value.title) return alert('标题不能为空');
     try {
-        await axios.post('/api/nodes', {
-            title: newNodeForm.value.title,
-            content: newNodeForm.value.content,
-            type: 'manual',
-            weight: 1
+        await axios.post('/api/notebooks', {
+            name: newNodeForm.value.title,
+            description: newNodeForm.value.content,
+            userId: 1
         });
-        alert('节点创建成功！');
+        alert('笔记本创建成功！');
         showAddNodeModal.value = false;
         newNodeForm.value = { title: '', content: '' };
-        fetchData();
+        fetchData(); // Reload unified graph
     } catch (e) {
         alert('创建失败');
     }
@@ -176,9 +187,17 @@ onMounted(fetchData);
   <Layout>
     <div class="graph-page-container">
         <!-- Toolbar (Floating) -->
+        <!-- Toolbar (Floating) -->
         <div class="glass-panel toolbar-floating">
+            <!-- Back Button for Notebook View -->
+            <button v-if="currentNotebookId" class="icon-btn highlight" @click="exitNotebook">
+                🔙 返回全局
+            </button>
+            <span v-if="currentNotebookId" class="context-title">{{ currentNotebookTitle }}</span>
+            <div v-if="currentNotebookId" class="divider"></div>
+
             <div class="search-box">
-                <input v-model="searchQuery" placeholder="🔍 搜索节点..." />
+                <input v-model="searchQuery" :placeholder="currentNotebookId ? '在当前笔记本中搜索...' : '🔍 搜索笔记本...'" />
                 <div v-if="searchQuery" class="search-results glass-panel">
                      <div v-for="node in searchResults" :key="node.id" class="result-item" @click="handleSearchSelect(node)">
                          {{ node.title }}
@@ -216,17 +235,52 @@ onMounted(fetchData);
         </div>
 
         <main class="graph-area">
-            <GraphView ref="chartRef" :graphData="displayData" @nodeClick="handleNodeClick" />
+            <GraphView 
+                ref="chartRef" 
+                :graphData="displayData" 
+                :isRadial="!!currentNotebookId"
+                @nodeClick="handleNodeClick" 
+            />
         </main>
 
-        <Sidebar :node="selectedNode" @nodeUpdated="handleNodeUpdate" />
+        <!-- Right Drawer (Sidebar) -->
+        <div class="drawer glass-panel" :class="{ open: !!selectedNode }">
+            <div v-if="selectedNode">
+                <div class="drawer-header">
+                    <h2>{{ selectedNode.title }}</h2>
+                    <button class="close-btn" @click="selectedNode = null">×</button>
+                </div>
+                <div class="drawer-content">
+                    <div class="meta-section">
+                        <span class="tag" v-if="selectedNode.type === 'notebook'">📓 笔记本</span>
+                        <span class="tag" v-else>📄 知识节点</span>
+                    </div>
+
+                    <p class="description">{{ selectedNode.content || '暂无描述' }}</p>
+
+                    <!-- Enter Button for Notebooks (Modified to stay in page) -->
+                    <div class="actions" v-if="selectedNode.type === 'notebook' && !currentNotebookId">
+                        <button class="btn-primary full-width" @click="enterNotebook(selectedNode.rawId, selectedNode.title)">
+                            进入笔记本 ➡️
+                        </button>
+                    </div>
+
+                    <!-- AI Assistant -->
+                    <div class="ai-section">
+                        <h4>🤖 AI 智能助手</h4>
+                        <input placeholder="对此节点向 AI 提问..." disabled />
+                        <button class="btn-primary ask-btn">提 问</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Add Node Modal -->
         <div v-if="showAddNodeModal" class="modal-overlay" @click.self="showAddNodeModal = false">
             <div class="modal-content glass-panel">
-                <h3>创建新节点</h3>
+                <h3>新建笔记本 (根节点)</h3>
                 <div class="form-group">
-                    <label>标题</label>
+                    <label>名称</label>
                     <input v-model="newNodeForm.title" placeholder="节点名称" />
                 </div>
                 <div class="form-group">
@@ -267,4 +321,26 @@ onMounted(fetchData);
 .modal-content textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); resize: vertical; font-family: inherit; }
 .modal-content textarea:focus { background: white; border-color: var(--primary); outline: none; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+
+/* Drawer Styles */
+.drawer { 
+    position: absolute; top: 20px; right: 20px; bottom: 20px; width: 350px; 
+    transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    z-index: 100;
+}
+.drawer.open { transform: translateX(0); }
+
+.drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+.drawer-header h2 { margin: 0; font-size: 1.4rem; color: #333; }
+.close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+
+.drawer-content { padding-top: 20px; display: flex; flex-direction: column; gap: 20px; flex: 1; overflow-y: auto; }
+.meta-section { display: flex; gap: 10px; }
+.tag { background: #e6f7ff; color: #1890ff; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; }
+.description { color: #666; line-height: 1.6; }
+
+.full-width { width: 100%; padding: 12px; font-size: 1rem; border-radius: 8px; margin-top: 10px; text-align: center; }
+.ai-section { margin-top: auto; border-top: 1px dashed #ccc; padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ai-section input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+.ask-btn { align-self: flex-end; }
 </style>

@@ -13,4 +13,10 @@ public class Node {
     private Integer progress;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    // Hierarchy fields
+    private Long notebookId;
+    private Long parentId;
+    private Integer level;
+    private Integer ordering;
 }

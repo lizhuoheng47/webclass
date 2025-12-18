@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.knowledgegraph.core.mapper.LinkMapper">
-    <select id="findAll" resultType="com.knowledgegraph.core.entity.Link">
-        SELECT * FROM links
+    <resultMap id="BaseResultMap" type="com.knowledgegraph.core.entity.Link">
+        <id column="id" property="id"/>
+        <result column="source_id" property="sourceId"/>
+        <result column="target_id" property="targetId"/>
+        <result column="relation_type" property="relationType"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, source_id, target_id, relation_type, created_at
+    </sql>
+
+    <select id="findByNotebookId" resultMap="BaseResultMap">
+        SELECT l.*
+        FROM links l
+        JOIN nodes n ON l.source_id = n.id
+        WHERE n.notebook_id = #{notebookId}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM links
     </select>
     
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">

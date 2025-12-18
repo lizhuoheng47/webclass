@@ -6,7 +6,8 @@ const chartContainer = ref(null);
 let chartInstance = null;
 
 const props = defineProps({
-  graphData: Object
+  graphData: Object,
+  isRadial: Boolean
 });
 
 const emit = defineEmits(['nodeClick']);
@@ -18,7 +19,14 @@ const initChart = () => {
   
   const option = {
     backgroundColor: 'transparent',
-    tooltip: {},
+    tooltip: {
+      formatter: (params) => {
+        if (params.dataType === 'node') {
+          return `${params.data.title}<br/>${params.data.content || '无描述'}`;
+        }
+        return `连接: ${params.data.source} -> ${params.data.target}`;
+      }
+    },
     series: [
       {
         type: 'graph',
@@ -29,24 +37,29 @@ const initChart = () => {
         label: {
           show: true,
           position: 'right',
-          color: '#2c3e50', // Dark text
+          color: '#2c3e50',
           fontSize: 14,
           fontWeight: 'bold'
         },
         force: {
-          repulsion: 400,
-          edgeLength: 80,
+          repulsion: props.isRadial ? 200 : 400,
+          edgeLength: props.isRadial ? 120 : 80,
           gravity: 0.1
         },
         lineStyle: {
-          color: 'source',
-          curveness: 0.3,
-          opacity: 0.7
+          color: '#007aff',
+          curveness: 0.2,
+          opacity: 0.5,
+          width: 2
         },
         itemStyle: {
-            color: '#007aff', // Darker blue for light theme
+            color: '#007aff',
             shadowBlur: 10,
-            shadowColor: 'rgba(0, 122, 255, 0.5)'
+            shadowColor: 'rgba(0, 122, 255, 0.4)'
+        },
+        emphasis: {
+          focus: 'adjacency',
+          lineStyle: { width: 4 }
         }
       }
     ]
@@ -63,25 +76,50 @@ const initChart = () => {
   window.addEventListener('resize', () => chartInstance.resize());
 };
 
-watch(() => props.graphData, (newData) => {
+watch(() => [props.graphData, props.isRadial], ([newData, isRadialMode]) => {
   if (chartInstance && newData && newData.nodes) {
+    const width = chartContainer.value.clientWidth;
+    const height = chartContainer.value.clientHeight;
+
     // Transform data for ECharts
-    const nodes = newData.nodes.map(n => ({
-      ...n, // Spread all properties (content, type, etc.)
-      id: String(n.id),
-      name: n.title,
-      symbolSize: n.weight ? n.weight * 2 : 30, // Dynamic size
-    }));
+    const nodes = newData.nodes.map(n => {
+      const nodeObj = {
+        ...n,
+        id: String(n.id),
+        name: n.title,
+        symbolSize: n.type === 'notebook' ? 50 : (n.weight ? n.weight * 2 + 20 : 30),
+      };
+
+      // In Radial mode, fix the notebook node at center
+      if (isRadialMode && n.type === 'notebook') {
+        nodeObj.x = width / 2;
+        nodeObj.y = height / 2;
+        nodeObj.fixed = true;
+        nodeObj.itemStyle = {
+           color: '#ff9500', // Orange for central notebook
+           shadowColor: 'rgba(255, 149, 0, 0.6)'
+        };
+      }
+      return nodeObj;
+    });
     
     const links = newData.links.map(l => ({
-      source: String(l.sourceId),
-      target: String(l.targetId)
+      source: String(l.source),
+      target: String(l.target),
+      lineStyle: {
+         type: l.type === 'structure' ? 'dashed' : 'solid',
+         opacity: l.type === 'structure' ? 0.3 : 0.8
+      }
     }));
     
     chartInstance.setOption({
       series: [{
         data: nodes,
-        links: links
+        links: links,
+        force: {
+          repulsion: isRadialMode ? 250 : 400,
+          edgeLength: isRadialMode ? 150 : 80
+        }
       }]
     });
   }

@@ -15,4 +15,8 @@ public interface NodeMapper {
     int update(Node node);
 
     void deleteById(Long id);
+
+    List<Node> findByNotebookId(Long notebookId);
+
+    List<Node> findByParentId(Long parentId);
 }

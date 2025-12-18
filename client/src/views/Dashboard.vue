@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router';
 const router = useRouter();
 const stats = ref({ nodes: 0, links: 0, users: 0 });
 const userInfo = ref({ username: 'User', avatar: '', createdAt: '' });
+const notebooks = ref([]);
 
 const loadData = async () => {
     try {
@@ -14,12 +15,14 @@ const loadData = async () => {
         const headers = { Authorization: `Bearer ${token}` };
         
         const [statsRes, userRes] = await Promise.all([
-            axios.get('/api/user/stats', { headers }),
-            axios.get('/api/user/me', { headers })
+            axios.get('/api/stats/dashboard', { headers }),
+            axios.get('/api/user/me', { headers }),
+            axios.get('/api/notebooks?userId=1', { headers }) // Fetch recent notebooks
         ]);
         
         stats.value = statsRes.data;
         userInfo.value = userRes.data;
+        notebooks.value = nbRes.data.slice(0, 3); // Top 3
     } catch (e) {
         console.error("Load failed", e);
     }
@@ -63,9 +66,26 @@ onMounted(loadData);
             </div>
         </div>
         
-        <!-- Placeholder for Activity Feed or Graph Preview -->
-        <div class="activity-section glass-panel">
-            <h3>📈由于您刚刚加入，暂无更多活动数据。建议您前往图谱页面添加一些新想法！</h3>
+        <!-- Recent Notebooks Section -->
+        <div class="notebooks-section glass-panel">
+            <div class="section-header">
+                <h3>📚 最近的笔记本</h3>
+                <button class="btn-text" @click="router.push('/notebooks')">查看全部 →</button>
+            </div>
+            
+            <div v-if="notebooks.length === 0" class="empty-state">
+                暂无笔记本，快去创建一个吧！
+            </div>
+            
+            <div class="nb-grid" v-else>
+                <div v-for="nb in notebooks" :key="nb.id" class="nb-card" @click="router.push(`/notebooks/${nb.id}`)">
+                    <div class="nb-icon">📘</div>
+                    <div class="nb-info">
+                        <h4>{{ nb.name }}</h4>
+                        <span>{{ new Date(nb.createdAt).toLocaleDateString() }}</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
   </Layout>
@@ -107,6 +127,63 @@ p { color: var(--text-muted); margin: 5px 0 0 0; }
 .bg-glow.blue { background: radial-gradient(circle, rgba(0, 100, 255, 0.15) 0%, transparent 70%); }
 
 .activity-section { flex: 1; padding: 30px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+
+.notebooks-section {
+    flex: 1;
+    padding: 20px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.btn-text {
+    background: none;
+    border: none;
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.nb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.nb-card {
+    background: rgba(255,255,255,0.5);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.nb-card:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.nb-icon { font-size: 1.5rem; }
+
+.nb-info h4 { margin: 0; font-size: 1rem; color: var(--text-main); }
+.nb-info span { font-size: 0.8rem; color: var(--text-muted); }
+
+.empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 30px;
+}
 
 @keyframes slideUp {
     from { opacity: 0; transform: translateY(20px); }

@@ -6,6 +6,8 @@ import Dashboard from '../views/Dashboard.vue';
 import GraphSpace from '../views/GraphSpace.vue';
 import UserProfile from '../views/UserProfile.vue';
 import ForgotPassword from '../views/ForgotPassword.vue';
+import Notebooks from '../views/Notebooks.vue';
+import NotebookDetail from '../views/NotebookDetail.vue';
 
 const routes = [
     { path: '/', component: Home },
@@ -14,7 +16,9 @@ const routes = [
     { path: '/forgot-password', component: ForgotPassword },
     { path: '/dashboard', component: Dashboard },
     { path: '/graph', component: GraphSpace },
-    { path: '/profile', component: UserProfile }
+    { path: '/profile', component: UserProfile },
+    { path: '/notebooks', component: Notebooks },
+    { path: '/notebooks/:id', component: NotebookDetail }
 ];
 
 const router = createRouter({

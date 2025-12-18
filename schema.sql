@@ -1,7 +1,7 @@
 /*
  * Visual Knowledge Graph System - Database Schema
  * Database: knowledge_graph
- * Version: 4.1
+ * Version: 5.0 (Integrated with Notebooks & Hierarchy)
  */
 
 SET NAMES utf8mb4;
@@ -24,7 +24,22 @@ CREATE TABLE `users` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = 'User Management Table';
 
 -- ----------------------------
--- 2. Table structure for nodes (Knowledge Points)
+-- 2. Table structure for notebooks (New)
+-- ----------------------------
+DROP TABLE IF EXISTS `notebooks`;
+
+CREATE TABLE `notebooks` (
+    `id` bigint(20) NOT NULL AUTO_INCREMENT,
+    `name` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+    `description` text COLLATE utf8mb4_general_ci,
+    `user_id` bigint(20) DEFAULT NULL,
+    `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT 'Knowledge Notebooks';
+
+-- ----------------------------
+-- 3. Table structure for nodes (Knowledge Points)
 -- ----------------------------
 DROP TABLE IF EXISTS `nodes`;
 
@@ -35,13 +50,22 @@ CREATE TABLE `nodes` (
     `type` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT 'Category (Concept, Event, etc.)',
     `weight` int(11) DEFAULT '50' COMMENT 'Importance (0-100)',
     `progress` int(11) DEFAULT '0' COMMENT 'Learning Progress (0-100)',
+
+-- Hierarchy Fields
+`notebook_id` bigint(20) DEFAULT NULL COMMENT 'Belongs to Notebook',
+    `parent_id` bigint(20) DEFAULT NULL COMMENT 'Parent Node ID',
+    `level` int(11) DEFAULT 0 COMMENT 'Tree Level (0=Root)',
+    `ordering` int(11) DEFAULT 0 COMMENT 'Order among siblings',
+    
     `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
     `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`)
+    PRIMARY KEY (`id`),
+    KEY `idx_notebook` (`notebook_id`),
+    KEY `idx_parent` (`parent_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = 'Knowledge Nodes';
 
 -- ----------------------------
--- 3. Table structure for links (Relationships)
+-- 4. Table structure for links (Relationships)
 -- ----------------------------
 DROP TABLE IF EXISTS `links`;
 
@@ -60,7 +84,7 @@ CREATE TABLE `links` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = 'Graph Edges / Relations';
 
 -- ----------------------------
--- 4. Table structure for tags
+-- 5. Table structure for tags
 -- ----------------------------
 DROP TABLE IF EXISTS `tags`;
 
@@ -72,7 +96,7 @@ CREATE TABLE `tags` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
 
 -- ----------------------------
--- 5. Table structure for node_tags (Many-to-Many)
+-- 6. Table structure for node_tags (Many-to-Many)
 -- ----------------------------
 DROP TABLE IF EXISTS `node_tags`;
 
@@ -91,5 +115,20 @@ CREATE TABLE `node_tags` (
 INSERT INTO
     `users` (`username`, `password`)
 VALUES ('admin', 'admin123');
+
+-- Default Notebook
+INSERT INTO
+    `notebooks` (
+        `name`,
+        `description`,
+        `user_id`,
+        `created_at`
+    )
+VALUES (
+        'Default Notebook',
+        'My first notebook',
+        1,
+        NOW()
+    );
 
 SET FOREIGN_KEY_CHECKS = 1;
