@@ -6,7 +6,7 @@ const router = useRouter();
 <template>
   <div class="home-container">
     <div class="hero">
-        <h1 class="glitch" data-text="知识星图">知识星图 (Knowledge Nexus)</h1>
+        <h1 class="glitch" data-text="知识星图">知识星图</h1>
         <p class="subtitle">您的数字大脑，可视化呈现。</p>
         
         <div class="features">
