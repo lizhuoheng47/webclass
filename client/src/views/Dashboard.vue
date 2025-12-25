@@ -1,4 +1,4 @@
-<script setup>
+pm<script setup>
 import Layout from '../components/Layout.vue';
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
