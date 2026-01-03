@@ -1,6 +1,5 @@
 package com.knowledgegraph.system.controller;
 
-import com.knowledgegraph.system.dto.AuthDtos;
 import com.knowledgegraph.system.entity.User;
 import com.knowledgegraph.system.mapper.UserMapper;
 import com.knowledgegraph.framework.util.JwtUtil;
@@ -27,7 +26,7 @@ public class UserController {
             throw new RuntimeException("Missing token");
         }
         String token = authHeader.substring(7);
-        String username = jwtUtil.extractUsername(token);
+        String username = jwtUtil.exName(token);
         return userMapper.findByUsername(username);
     }
 

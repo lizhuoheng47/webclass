@@ -2,7 +2,6 @@ package com.knowledgegraph.system.controller;
 
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;
-import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.IdUtil;
 import com.knowledgegraph.system.dto.AuthDtos;
 import com.knowledgegraph.system.entity.User;
@@ -53,7 +52,7 @@ public class AuthController {
 
         if (user != null && user.getPassword().equals(request.getPassword())) { // Password should be hashed in
                                                                                 // production
-            String token = jwtUtil.generateToken(user.getUsername());
+            String token = jwtUtil.genToken(user.getUsername());
             response.setToken(token);
             response.setMessage("Login successful");
         } else {
@@ -75,7 +74,7 @@ public class AuthController {
         user.setPassword(request.getPassword()); // Hash this in production!
         userMapper.insert(user);
 
-        String token = jwtUtil.generateToken(user.getUsername());
+        String token = jwtUtil.genToken(user.getUsername());
         AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
         response.setToken(token);
         response.setMessage("Registration successful");

@@ -2,7 +2,6 @@ package com.knowledgegraph.framework.util;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
 
@@ -15,17 +14,18 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
-    // Use a fixed key for persistence across restarts
-    // Must be at least 256 bits (32 chars)
-    private final String SECRET_STRING = "knowledge_graph_secret_key_1234567890_change_me_in_prod";
+    // 至少256bits
+    private final String SECRET_STRING = "knowledge_graph_secret_key_1234567890_webclass_lyxz";
     private final SecretKey key = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     private final long EXPIRATION_TIME = 1000 * 60 * 60 * 10; // 10 hours
 
-    public String generateToken(String username) {
+    //为指定用户名生成JWT令牌
+    public String genToken(String username) {
         Map<String, Object> claims = new HashMap<>();
         return createToken(claims, username);
     }
 
+    // 构建包含声明，主题，签发时间，过期时间的JWT令牌
     private String createToken(Map<String, Object> claims, String subject) {
         return Jwts.builder()
                 .setClaims(claims)
@@ -36,29 +36,35 @@ public class JwtUtil {
                 .compact();
     }
 
-    public Boolean validateToken(String token, String username) {
-        final String extractedUsername = extractUsername(token);
-        return (extractedUsername.equals(username) && !isTokenExpired(token));
+    // 验证令牌是否有效
+    public Boolean valiToken(String token, String username) {
+        final String extractedUsername = exName(token);
+        return (extractedUsername.equals(username) && !tokenEx(token));
     }
 
-    public String extractUsername(String token) {
-        return extractClaim(token, Claims::getSubject);
+    // 从令牌中提取用户名
+    public String exName(String token) {
+        return exClaim(token, Claims::getSubject);
     }
 
-    public Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
+    // 从令牌中提取过期时间
+    public Date exTime(String token) {
+        return exClaim(token, Claims::getExpiration);
     }
 
-    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims = extractAllClaims(token);
+    // 提取所有声明
+    public <T> T exClaim(String token, Function<Claims, T> claimsResolver) {
+        final Claims claims = exAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-    private Claims extractAllClaims(String token) {
+    // 解析所有声明
+    private Claims exAllClaims(String token) {
         return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
     }
 
-    private Boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
+    // 验证令牌是否过期
+    private Boolean tokenEx(String token) {
+        return exTime(token).before(new Date());
     }
 }
