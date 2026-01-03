@@ -32,43 +32,39 @@ public class GraphController {
     @Autowired
     private NodeService nodeService;
 
-    // Global Graph Data: Notebooks (Roots) ONLY
+    // 全局图数据：仅笔记本（根节点）
     @GetMapping("/data")
     public Map<String, Object> getGraphData() {
-        // 1. Fetch Data
-        List<Notebook> notebooks = notebookMapper.findByUserId(1L); // TODO: Real User
-        // We do NOT fetch content nodes for the global view to keep it clean.
-        // The user wants to see only Notebooks as nodes.
-
+        // 1. 获取数据
+        List<Notebook> notebooks = notebookMapper.findByUserId(1L);
         List<Map<String, Object>> graphNodes = new ArrayList<>();
         List<Map<String, Object>> graphLinks = new ArrayList<>();
 
-        // 2. Add Notebooks as Nodes
+        // 2. 添加笔记本作为节点
         for (Notebook nb : notebooks) {
             Map<String, Object> n = new HashMap<>();
             n.put("id", "nb_" + nb.getId());
             n.put("title", nb.getName());
             n.put("content", nb.getDescription());
-            n.put("type", "notebook"); // Special type
-            n.put("weight", 30); // Larger visual weight
+            n.put("type", "notebook");
+            n.put("weight", 30); // 更大的视觉权重
             n.put("rawId", nb.getId());
             graphNodes.add(n);
         }
 
-        // 3. (Optional) If we had links BETWEEN notebooks (e.g. cross-references), we
-        // would add them here.
-        // For now, it's a constellation of notebooks.
+        // 3. (可选) 如果笔记本之间有链接（例如交叉引用），我们会在这里添加。
+        // 目前，这是一个笔记本的星座。
 
         Map<String, Object> data = new HashMap<>();
         data.put("nodes", graphNodes);
-        data.put("links", graphLinks); // Empty links for now unless we add notebook-to-notebook links later
+        data.put("links", graphLinks); // 目前为空，除非我们稍后添加笔记本到笔记本的链接
         return data;
     }
 
-    // Notebook Scoped Graph Data
+    // 笔记本范围的图数据
     @GetMapping("/notebook/{notebookId}")
     public Map<String, Object> getNotebookGraphData(@PathVariable Long notebookId) {
-        // 1. Fetch Notebook Info
+        // 1. 获取笔记本信息
         Notebook notebook = notebookMapper.findById(notebookId);
 
         List<Node> nodes = nodeMapper.findByNotebookId(notebookId);
@@ -77,14 +73,14 @@ public class GraphController {
         List<Map<String, Object>> graphNodes = new ArrayList<>();
         List<Map<String, Object>> graphLinks = new ArrayList<>();
 
-        // 2. Add Notebook Node (The Anchor)
+        // 2. 添加笔记本节点（锚点）
         if (notebook != null) {
             Map<String, Object> nbNode = new HashMap<>();
             nbNode.put("id", "nb_" + notebook.getId());
             nbNode.put("title", notebook.getName());
             nbNode.put("content", notebook.getDescription());
             nbNode.put("type", "notebook");
-            nbNode.put("weight", 20); // Central weight
+            nbNode.put("weight", 20); // 中心权重
             nbNode.put("rawId", notebook.getId());
             graphNodes.add(nbNode);
         }
@@ -99,7 +95,7 @@ public class GraphController {
             n.put("rawId", node.getId());
             graphNodes.add(n);
 
-            // Structure Link: Parent -> Child
+            // 结构链接：父节点 -> 子节点
             if (node.getParentId() != null) {
                 Map<String, Object> l = new HashMap<>();
                 l.put("source", String.valueOf(node.getParentId()));
@@ -107,7 +103,7 @@ public class GraphController {
                 l.put("type", "structure");
                 graphLinks.add(l);
             } else {
-                // It's a Root Node -> Link to Notebook
+                // 这是一个根节点 -> 链接到笔记本
                 Map<String, Object> l = new HashMap<>();
                 l.put("source", "nb_" + notebookId);
                 l.put("target", String.valueOf(node.getId()));

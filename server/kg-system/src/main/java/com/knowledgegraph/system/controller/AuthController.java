@@ -24,11 +24,10 @@ public class AuthController {
 
     @Autowired
     private JwtUtil jwtUtil;
-
-    // Simple in-memory cache for captcha (Use Redis in production)
     private static final Map<String, String> CAPTCHA_STORE = new ConcurrentHashMap<>();
 
     @GetMapping("/captcha")
+    // 验证码生成
     public AuthDtos.CaptchaResponse getCaptcha() {
         LineCaptcha lineCaptcha = CaptchaUtil.createLineCaptcha(200, 100);
         String code = lineCaptcha.getCode();
@@ -39,24 +38,25 @@ public class AuthController {
         AuthDtos.CaptchaResponse response = new AuthDtos.CaptchaResponse();
         response.setUuid(uuid);
         response.setImageBase64(lineCaptcha.getImageBase64Data());
-        System.out.println("Generated Captcha: " + code); // Debug logging
+//        System.out.println("验证码: " + code);
         return response;
     }
 
     @PostMapping("/login")
     public AuthDtos.AuthResponse login(@RequestBody AuthDtos.LoginRequest request) {
+        // 验证验证码
         validateCaptcha(request.getCaptchaKey(), request.getCaptchaCode());
-
+        // 验证用户名和密码
         User user = userMapper.findByUsername(request.getUsername());
         AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
 
         if (user != null && user.getPassword().equals(request.getPassword())) { // Password should be hashed in
-                                                                                // production
+            // 生成JWT令牌                                                                    // production
             String token = jwtUtil.genToken(user.getUsername());
             response.setToken(token);
-            response.setMessage("Login successful");
+            response.setMessage("登录成功");
         } else {
-            throw new RuntimeException("Invalid credentials");
+            throw new RuntimeException("验证失败，用户名或密码错误");
         }
         return response;
     }
@@ -66,7 +66,7 @@ public class AuthController {
         validateCaptcha(request.getCaptchaKey(), request.getCaptchaCode());
 
         if (userMapper.findByUsername(request.getUsername()) != null) {
-            throw new RuntimeException("User already exists");
+            throw new RuntimeException("用户已经存在");
         }
 
         User user = new User();
@@ -77,7 +77,7 @@ public class AuthController {
         String token = jwtUtil.genToken(user.getUsername());
         AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
         response.setToken(token);
-        response.setMessage("Registration successful");
+        response.setMessage("注册成功");
         return response;
     }
 
@@ -86,12 +86,12 @@ public class AuthController {
         String username = body.get("username");
         User user = userMapper.findByUsername(username);
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new RuntimeException("未找到该用户");
         }
 
-        // Mock Token Generation
+        // 生成重置密码的令牌
         String resetToken = IdUtil.simpleUUID().substring(0, 6).toUpperCase();
-        // In prod, save this token to Redis with expiration
+        // 放入内存中
         CAPTCHA_STORE.put("RESET_" + username, resetToken);
 
         Map<String, String> res = new HashMap<>();
@@ -107,7 +107,7 @@ public class AuthController {
 
         String storedToken = CAPTCHA_STORE.get("RESET_" + username);
         if (storedToken == null || !storedToken.equals(token)) {
-            throw new RuntimeException("Invalid or expired token");
+            throw new RuntimeException("Token无效或者过期，请刷新重试");
         }
 
         User user = userMapper.findByUsername(username);
@@ -119,14 +119,14 @@ public class AuthController {
 
     private void validateCaptcha(String key, String code) {
         if (key == null || code == null) {
-            throw new RuntimeException("Captcha required");
+            throw new RuntimeException("请输入验证码");
         }
         String storedCode = CAPTCHA_STORE.get(key);
         if (storedCode == null) {
-            throw new RuntimeException("Captcha expired");
+            throw new RuntimeException("验证码已过期");
         }
         if (!storedCode.equalsIgnoreCase(code.trim())) {
-            throw new RuntimeException("Invalid captcha");
+            throw new RuntimeException("验证码错误");
         }
         CAPTCHA_STORE.remove(key); // One-time use
     }

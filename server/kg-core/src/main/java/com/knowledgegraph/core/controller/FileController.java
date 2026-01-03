@@ -25,15 +25,16 @@ public class FileController {
     @Autowired
     private NodeMapper nodeMapper;
 
+    // 知识图谱导入
     @PostMapping("/import")
     public String importFiles(@RequestParam("file") MultipartFile[] files) throws IOException {
+        // 初始化计数器
         int count = 0;
+        // 遍历上传的文件
         for (MultipartFile file : files) {
             String content = new String(file.getBytes(), StandardCharsets.UTF_8);
+            // 读取文件名并转化为标题
             String title = file.getOriginalFilename().replace(".md", "");
-
-            // Simple check to avoid duplicates (should be improved)
-            // Node existing = nodeMapper.findByTitle(title);
 
             Node node = new Node();
             node.setTitle(title);
@@ -45,25 +46,25 @@ public class FileController {
             nodeMapper.insert(node);
             count++;
         }
-        return "Successfully imported " + count + " files.";
+        return "导入成功： " + count;
     }
 
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportFiles() throws IOException {
+        // 获取所有节点
         List<Node> nodes = nodeMapper.findAll();
         File tempDir = Files.createTempDirectory("kg_export").toFile();
 
+        // 遍历所有节点
         for (Node node : nodes) {
             File nodeFile = new File(tempDir, node.getTitle() + ".md");
             Files.write(nodeFile.toPath(), node.getContent().getBytes(StandardCharsets.UTF_8));
         }
-
+        // 打包成压缩文件
         File zipFile = ZipUtil.zip(tempDir);
         byte[] zipContent = Files.readAllBytes(zipFile.toPath());
 
-        // Cleanup
-        IoUtil.close(null); // Hutool closes streams if passed
-        // tempDir recursive delete suggested in prod
+        IoUtil.close(null);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"knowledge_graph.zip\"")

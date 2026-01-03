@@ -23,7 +23,7 @@ public class UserController {
     // Helper to get user from token (In prod, use Spring Security Context)
     private User getUserFromToken(String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            throw new RuntimeException("Missing token");
+            throw new RuntimeException("缺少Token");
         }
         String token = authHeader.substring(7);
         String username = jwtUtil.exName(token);
@@ -31,13 +31,14 @@ public class UserController {
     }
 
     @GetMapping("/me")
+    // 通过"Authorization" 头获取JWT令牌，并返回当前用户信息
     public Map<String, Object> getMe(@RequestHeader("Authorization") String authHeader) {
         User user = getUserFromToken(authHeader);
         Map<String, Object> response = new HashMap<>();
         response.put("id", user.getId());
         response.put("username", user.getUsername());
         response.put("createdAt", user.getCreatedAt());
-        // Use uploaded avatar or fallback to DiceBear
+        // 给用户分配头像
         if (user.getAvatar() != null && !user.getAvatar().isEmpty()) {
             response.put("avatar", user.getAvatar());
         } else {
@@ -47,15 +48,11 @@ public class UserController {
     }
 
     @PostMapping("/avatar")
+    // 获取JWT令牌来验证用户身份
     public Map<String, String> uploadAvatar(@RequestHeader("Authorization") String authHeader,
             @RequestBody Map<String, String> body) {
         User user = getUserFromToken(authHeader);
-        String avatarUrl = body.get("avatarUrl"); // In real app, handle multipart file here
-        // For this demo, we assume client sends a base64 string or we just store the
-        // URL
-        // To be consistent with the "Upload" feature requirement, let's assume we
-        // receive a Base64 string from client
-
+        String avatarUrl = body.get("avatarUrl");
         user.setAvatar(avatarUrl);
         userMapper.update(user);
 
@@ -65,8 +62,8 @@ public class UserController {
     }
 
     @PutMapping("/profile")
-    public void updateProfile(@RequestHeader("Authorization") String authHeader,
-            @RequestBody Map<String, String> body) {
+    public void updateUser(@RequestHeader("Authorization") String authHeader,
+                           @RequestBody Map<String, String> body) {
         User user = getUserFromToken(authHeader);
         String newUsername = body.get("username");
         if (newUsername != null && !newUsername.isEmpty()) {
@@ -79,9 +76,9 @@ public class UserController {
     public void updatePassword(@RequestHeader("Authorization") String authHeader,
             @RequestBody Map<String, String> body) {
         User user = getUserFromToken(authHeader);
-        String newPassword = body.get("password");
-        if (newPassword != null && !newPassword.isEmpty()) {
-            user.setPassword(newPassword); // Hash in prod
+        String newPas = body.get("password");
+        if (newPas != null && !newPas.isEmpty()) {
+            user.setPassword(newPas); // Hash in prod
             userMapper.update(user);
         }
     }
