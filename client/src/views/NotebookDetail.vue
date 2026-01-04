@@ -350,9 +350,9 @@ const renderedContent = computed(() => {
 /* Right Pane */
 .reader-pane { flex: 5; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: rgba(255,255,255,0.7); border-left: 1px solid rgba(255,255,255,0.5); }
 .content-wrapper { display: flex; flex-direction: column; height: 100%; }
-.reader-header { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.3); }
-.reader-header h2 { margin: 0; font-size: 1.5rem; color: var(--primary); }
-.badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; }
+.reader-header { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.3); gap: 20px; }
+.reader-header h2 { margin: 0; font-size: 1.5rem; color: var(--primary); word-break: break-all; }
+.badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
 .reader-body { flex: 1; overflow-y: auto; padding: 30px; line-height: 1.8; color: var(--text-main); font-size: 1.05rem; }
 
 .empty-reader { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; }

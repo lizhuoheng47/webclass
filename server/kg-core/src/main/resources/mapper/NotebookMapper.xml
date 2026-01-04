@@ -8,6 +8,7 @@
         <result column="user_id" property="userId" jdbcType="BIGINT"/>
         <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
         <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <result column="nodes_count" property="nodesCount" jdbcType="INTEGER"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -34,20 +35,23 @@
     </delete>
 
     <select id="findById" resultMap="BaseResultMap">
-        SELECT <include refid="Base_Column_List"/>
+        SELECT <include refid="Base_Column_List"/>,
+        (SELECT COUNT(*) FROM nodes WHERE notebook_id = notebooks.id) AS nodes_count
         FROM notebooks
         WHERE id = #{id}
     </select>
 
     <select id="findByUserId" resultMap="BaseResultMap">
-        SELECT <include refid="Base_Column_List"/>
+        SELECT <include refid="Base_Column_List"/>,
+        (SELECT COUNT(*) FROM nodes WHERE notebook_id = notebooks.id) AS nodes_count
         FROM notebooks
         WHERE user_id = #{userId}
         ORDER BY created_at DESC
     </select>
 
     <select id="findAll" resultMap="BaseResultMap">
-        SELECT <include refid="Base_Column_List"/>
+        SELECT <include refid="Base_Column_List"/>,
+        (SELECT COUNT(*) FROM nodes WHERE notebook_id = notebooks.id) AS nodes_count
         FROM notebooks
     </select>
 </mapper>

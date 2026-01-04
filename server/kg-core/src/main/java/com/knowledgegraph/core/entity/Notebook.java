@@ -11,4 +11,5 @@ public class Notebook {
     private Long userId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Integer nodesCount;
 }
