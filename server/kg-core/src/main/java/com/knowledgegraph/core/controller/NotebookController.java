@@ -16,39 +16,43 @@ public class NotebookController {
     private NotebookService notebookService;
 
     @GetMapping
-    public List<Notebook> getUserNotebooks(@RequestParam(required = false, defaultValue = "1") Long userId) {
-        // TODO: Get actual userId from context/session
+    public List<Notebook> getUserNotebooks() {
+        Long userId = com.knowledgegraph.common.context.UserContext.getUserId();
         return notebookService.getUserNotebooks(userId);
     }
 
     @PostMapping
     public Notebook createNotebook(@RequestBody Notebook notebook) {
-        // TODO: Get actual userId
+        Long userId = com.knowledgegraph.common.context.UserContext.getUserId();
         if (notebook.getUserId() == null) {
-            notebook.setUserId(1L);
+            notebook.setUserId(userId);
         }
-        return notebookService.createNotebook(notebook.getName(), notebook.getDescription(), notebook.getUserId());
+        // Force the current user ID to prevent spoofing
+        return notebookService.createNotebook(notebook.getName(), notebook.getDescription(), userId);
     }
 
     @DeleteMapping("/{id}")
     public void deleteNotebook(@PathVariable Long id) {
+        // TODO: Validate that the notebook belongs to the current user
         notebookService.deleteNotebook(id);
     }
 
     @PutMapping("/{id}")
     public Notebook updateNotebook(@PathVariable Long id, @RequestBody Notebook notebook) {
+        // TODO: Validate that the notebook belongs to the current user
         notebook.setId(id);
         return notebookService.updateNotebook(notebook);
     }
 
     @GetMapping("/{id}")
     public Notebook getNotebookById(@PathVariable Long id) {
+        // TODO: Validate that the notebook belongs to the current user
         return notebookService.getNotebookById(id);
     }
 
     @PostMapping("/import")
-    public Notebook importMarkdown(@RequestParam("file") MultipartFile file,
-            @RequestParam(required = false, defaultValue = "1") Long userId) {
+    public Notebook importMarkdown(@RequestParam("file") MultipartFile file) {
+        Long userId = com.knowledgegraph.common.context.UserContext.getUserId();
         return notebookService.importMarkdown(file, userId);
     }
 }

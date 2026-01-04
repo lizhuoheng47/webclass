@@ -24,10 +24,9 @@ export default {
     },
 
     // 导入 Markdown
-    importMarkdown(file, userId) {
+    importMarkdown(file) {
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('userId', userId);
 
         return axios.post(`${API_URL}/import`, formData, {
             headers: {

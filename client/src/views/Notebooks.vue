@@ -94,7 +94,7 @@ const handleImport = async (event) => {
 
     isImporting.value = true;
     try {
-        await NotebookService.importMarkdown(file, userId);
+        await NotebookService.importMarkdown(file);
         alert("✅ 导入成功！");
         loadNotebooks();
     } catch (error) {

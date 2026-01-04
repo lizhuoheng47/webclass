@@ -1,4 +1,4 @@
-package com.knowledgegraph.framework.util;
+package com.knowledgegraph.common.util;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -19,10 +19,16 @@ public class JwtUtil {
     private final SecretKey key = Keys.hmacShaKeyFor(SECRET_STRING.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     private final long EXPIRATION_TIME = 1000 * 60 * 60 * 10; // 10 hours
 
-    //为指定用户名生成JWT令牌
-    public String genToken(String username) {
+    // 指定用户名和用户ID生成JWT令牌
+    public String genToken(String username, Long userId) {
         Map<String, Object> claims = new HashMap<>();
+        claims.put("userId", userId);
         return createToken(claims, username);
+    }
+
+    // 保持旧方法兼容，但建议尽快迁移
+    public String genToken(String username) {
+        return genToken(username, null);
     }
 
     // 构建包含声明，主题，签发时间，过期时间的JWT令牌
@@ -42,9 +48,24 @@ public class JwtUtil {
         return (extractedUsername.equals(username) && !tokenEx(token));
     }
 
+    // 验证令牌格式和有效期，不校验用户名（用于通用拦截器）
+    public boolean validateToken(String token) {
+        try {
+            return !tokenEx(token);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     // 从令牌中提取用户名
     public String exName(String token) {
         return exClaim(token, Claims::getSubject);
+    }
+
+    // 从令牌中提取用户ID
+    public Long getUserId(String token) {
+        Claims claims = exAllClaims(token);
+        return claims.get("userId", Long.class);
     }
 
     // 从令牌中提取过期时间

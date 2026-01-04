@@ -2,9 +2,11 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
+import NotebookService from '../api/notebook.js';
 import GraphView from '../components/GraphView.vue';
 import Sidebar from '../components/Sidebar.vue';
 import Layout from '../components/Layout.vue';
+import MarkdownRenderer from '../components/MarkdownRenderer.vue';
 
 const router = useRouter();
 const graphData = ref({ nodes: [], links: [] });
@@ -60,7 +62,7 @@ const fetchData = async () => {
         graphData.value = res.data;
         
         // Clear selection when switching views to avoid stale drawer
-        selectedNode.value = null;
+        // selectedNode.value = null; // Keep selection if possible, or clear if deleted
     } catch (e) {
         console.error("Failed to fetch data");
     }
@@ -82,44 +84,34 @@ const exitNotebook = () => {
 
 const triggerImport = () => fileInput.value.click();
 
+
+
 const handleFileUpload = async (event) => {
     const files = event.target.files;
     if (!files.length) return;
     
-    const formData = new FormData();
+    // Use NotebookService for consistent import logic
+    // Currently only supporting single file import correctly via service or loop if needed
     for (let i = 0; i < files.length; i++) {
-        formData.append('file', files[i]);
+        try {
+            await NotebookService.importMarkdown(files[i]);
+        } catch (e) {
+            console.error('Import failed for file', files[i].name, e);
+            alert(`导入失败: ${files[i].name}`);
+        }
     }
     
-    try {
-        await axios.post('/api/files/import', formData);
-        alert('导入成功！');
-        fetchData();
-    } catch (e) {
-        alert('导入失败');
-    }
+    alert('导入操作完成');
+    fetchData();
+    event.target.value = ''; // Reset input
 };
 
 const triggerExport = () => {
     window.location.href = 'http://localhost:8080/api/files/export';
 };
 
-// Filtered data for Time Travel
-const displayData = computed(() => {
-    if (!timeTravelMode.value) return graphData.value;
-    
-    // Sort nodes by time (assuming ID is proxy for time or use createdAt)
-    const allNodes = [...graphData.value.nodes].sort((a,b) => a.id - b.id);
-    const splitIndex = Math.floor((timeProgress.value / 100) * allNodes.length);
-    const visibleNodes = allNodes.slice(0, splitIndex);
-    const visibleNodeIds = new Set(visibleNodes.map(n => n.id));
-    
-    const visibleLinks = graphData.value.links.filter(l => 
-        visibleNodeIds.has(l.sourceId) && visibleNodeIds.has(l.targetId)
-    );
-    
-    return { nodes: visibleNodes, links: visibleLinks };
-});
+// Direct data pass-through since Time Travel is removed
+const displayData = computed(() => graphData.value);
 
 const handleNodeClick = async (node) => {
     // 连线模式处理
@@ -157,7 +149,7 @@ const handleNodeClick = async (node) => {
 const showAddNodeModal = ref(false);
 const newNodeForm = ref({ title: '', content: '' });
 
-// CREATE NOTEBOOK instead of CREATE NODE
+// Create Notebook
 const createNode = async () => {
     if (!newNodeForm.value.title) return alert('标题不能为空');
     try {
@@ -175,9 +167,62 @@ const createNode = async () => {
     }
 };
 
+// Delete Logic
+const showDeleteConfirm = ref(false);
+
+const requestDelete = () => {
+    if (!selectedNode.value) return;
+    showDeleteConfirm.value = true;
+};
+
+const confirmDelete = async (deleteChildren) => {
+    if (!selectedNode.value) return;
+    try {
+        await NotebookService.deleteNode(selectedNode.value.id, deleteChildren);
+        showDeleteConfirm.value = false;
+        selectedNode.value = null; // Close drawer
+        alert('删除成功');
+        fetchData();
+    } catch (error) {
+        console.error(error);
+        alert('删除失败');
+    }
+};
+
 const handleNodeUpdate = (updatedNode) => {
     selectedNode.value = { ...selectedNode.value, ...updatedNode };
     fetchData();
+};
+
+// AI Assistant Logic
+const aiQuestion = ref('');
+const aiAnswer = ref('');
+const isAiLoading = ref(false);
+
+watch(selectedNode, () => {
+    aiQuestion.value = '';
+    aiAnswer.value = '';
+    isAiLoading.value = false;
+});
+
+const askAI = async () => {
+    if (!aiQuestion.value) return;
+    
+    isAiLoading.value = true;
+    aiAnswer.value = '';
+    
+    try {
+        const res = await axios.post('/api/ai/ask', {
+            question: aiQuestion.value,
+            context: selectedNode.value.title,
+            content: selectedNode.value.content || ''
+        });
+        aiAnswer.value = res.data.answer;
+    } catch (e) {
+        aiAnswer.value = "无法连接到 AI 服务或是服务出错: " + (e.message || '未知错误');
+    } finally {
+        isAiLoading.value = false;
+    }
 };
 
 onMounted(fetchData);
@@ -187,7 +232,7 @@ onMounted(fetchData);
   <Layout>
     <div class="graph-page-container">
         <!-- Toolbar (Floating) -->
-        <!-- Toolbar (Floating) -->
+            <!-- Toolbar (Floating) -->
         <div class="glass-panel toolbar-floating">
             <!-- Back Button for Notebook View -->
             <button v-if="currentNotebookId" class="icon-btn highlight" @click="exitNotebook">
@@ -209,9 +254,7 @@ onMounted(fetchData);
             <div class="divider"></div>
             
             <div class="toolbar-group">
-                <button class="icon-btn" @click="timeTravelMode = !timeTravelMode" :class="{active: timeTravelMode}">
-                    ⏳ 时空回放
-                </button>
+                <!-- Time Travel Removed -->
                 <button class="icon-btn" @click="pathfindingMode = !pathfindingMode" :class="{active: pathfindingMode}">
                     🧭 路径探索
                 </button>
@@ -228,11 +271,7 @@ onMounted(fetchData);
             </div>
         </div>
 
-        <!-- Time Travel Slider -->
-        <div v-if="timeTravelMode" class="time-slider glass-panel">
-            <span>时间轴</span>
-            <input type="range" v-model="timeProgress" min="0" max="100" />
-        </div>
+        <!-- Time Travel Slider Removed -->
 
         <main class="graph-area">
             <GraphView 
@@ -247,7 +286,7 @@ onMounted(fetchData);
         <div class="drawer glass-panel" :class="{ open: !!selectedNode }">
             <div v-if="selectedNode">
                 <div class="drawer-header">
-                    <h2>{{ selectedNode.title }}</h2>
+                    <MarkdownRenderer tag="h2" :content="selectedNode.title" inline />
                     <button class="close-btn" @click="selectedNode = null">×</button>
                 </div>
                 <div class="drawer-content">
@@ -256,20 +295,45 @@ onMounted(fetchData);
                         <span class="tag" v-else>📄 知识节点</span>
                     </div>
 
-                    <p class="description">{{ selectedNode.content || '暂无描述' }}</p>
+                    <!-- Markdown Content -->
+                    <div class="description-container">
+                        <MarkdownRenderer :content="selectedNode.content || '暂无描述'" />
+                    </div>
 
-                    <!-- Enter Button for Notebooks (Modified to stay in page) -->
-                    <div class="actions" v-if="selectedNode.type === 'notebook' && !currentNotebookId">
-                        <button class="btn-primary full-width" @click="enterNotebook(selectedNode.rawId, selectedNode.title)">
-                            进入笔记本 ➡️
-                        </button>
+                    <!-- Actions Area -->
+                    <div class="actions-area">
+                        <!-- Enter Button for Notebooks (Modified to stay in page) -->
+                        <div class="actions" v-if="selectedNode.type === 'notebook' && !currentNotebookId">
+                            <button class="btn-primary full-width" @click="enterNotebook(selectedNode.rawId, selectedNode.title)">
+                                进入笔记本 ➡️
+                            </button>
+                        </div>
+
+                        <!-- Delete Button (New) -->
+                        <div class="actions">
+                            <button class="btn-danger full-width" @click="requestDelete">
+                                🗑️ 删除节点
+                            </button>
+                        </div>
                     </div>
 
                     <!-- AI Assistant -->
                     <div class="ai-section">
                         <h4>🤖 AI 智能助手</h4>
-                        <input placeholder="对此节点向 AI 提问..." disabled />
-                        <button class="btn-primary ask-btn">提 问</button>
+                        <div class="ai-input-group">
+                            <input 
+                                v-model="aiQuestion" 
+                                placeholder="对此节点向 AI 提问..." 
+                                @keyup.enter="askAI"
+                                :disabled="isAiLoading"
+                            />
+                            <button class="btn-primary ask-btn" @click="askAI" :disabled="isAiLoading">
+                                {{ isAiLoading ? '...' : '提问' }}
+                            </button>
+                        </div>
+                        <div v-if="aiAnswer" class="ai-response">
+                            {{ aiAnswer }}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -290,6 +354,18 @@ onMounted(fetchData);
                 <div class="modal-actions">
                     <button class="btn-primary" @click="createNode">创建</button>
                     <button class="icon-btn" @click="showAddNodeModal = false">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirm Modal -->
+        <div v-if="showDeleteConfirm" class="modal-overlay">
+            <div class="modal-content glass-panel">
+                <h2>⚠️ 删除确认</h2>
+                <p>您确定要删除该节点吗？</p>
+                <div class="modal-actions">
+                    <button class="icon-btn" @click="showDeleteConfirm = false">取消</button>
+                    <button class="btn-danger" @click="confirmDelete(true)">确认删除</button>
                 </div>
             </div>
         </div>
@@ -341,6 +417,17 @@ onMounted(fetchData);
 
 .full-width { width: 100%; padding: 12px; font-size: 1rem; border-radius: 8px; margin-top: 10px; text-align: center; }
 .ai-section { margin-top: auto; border-top: 1px dashed #ccc; padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
-.ai-section input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
-.ask-btn { align-self: flex-end; }
+.ai-input-group { display: flex; gap: 10px; }
+.ai-input-group input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; flex: 1; }
+.ai-response {
+    background: rgba(0,0,0,0.05);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    max-height: 200px;
+    overflow-y: auto;
+    border-left: 3px solid var(--primary);
+}
+.ask-btn { white-space: nowrap; }
 </style>

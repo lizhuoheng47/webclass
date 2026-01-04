@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import NotebookService from '../api/notebook.js';
 import TreeNode from '../components/TreeNode.vue';
 import GraphView from '../components/GraphView.vue';
+import MarkdownRenderer from '../components/MarkdownRenderer.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -267,20 +268,13 @@ const renderedContent = computed(() => {
             </div>
             <div v-else class="content-wrapper">
                 <div class="reader-header">
-                    <h2>{{ selectedNode.title }}</h2>
+                    <MarkdownRenderer tag="h2" :content="selectedNode.title" inline />
                     <span class="badge">知识聚合视图</span>
                 </div>
                 <div class="reader-body">
                     <div v-if="loadingContent" class="loading-sm">加载聚合内容...</div>
                     <div v-else class="markdown-body">
-                        <!-- Use pre-wrap to preserve formatting if no markdown parser -->
-                        <div v-for="(line, i) in recursiveContent.split('\n')" :key="i">
-                           <!-- Simple manual rendering for headers to look nice -->
-                           <h2 v-if="line.startsWith('# ')" class="md-h1">{{ line.substring(2) }}</h2>
-                           <h3 v-else-if="line.startsWith('## ')" class="md-h2">{{ line.substring(3) }}</h3>
-                           <p v-else-if="line.trim() !== ''">{{ line }}</p>
-                           <br v-else />
-                        </div>
+                        <MarkdownRenderer :content="recursiveContent" />
                     </div>
                 </div>
             </div>

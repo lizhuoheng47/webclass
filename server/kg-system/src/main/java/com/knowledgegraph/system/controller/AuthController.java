@@ -6,7 +6,7 @@ import cn.hutool.core.util.IdUtil;
 import com.knowledgegraph.system.dto.AuthDtos;
 import com.knowledgegraph.system.entity.User;
 import com.knowledgegraph.system.mapper.UserMapper;
-import com.knowledgegraph.framework.util.JwtUtil;
+import com.knowledgegraph.common.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,7 +38,7 @@ public class AuthController {
         AuthDtos.CaptchaResponse response = new AuthDtos.CaptchaResponse();
         response.setUuid(uuid);
         response.setImageBase64(lineCaptcha.getImageBase64Data());
-//        System.out.println("验证码: " + code);
+        // System.out.println("验证码: " + code);
         return response;
     }
 
@@ -51,8 +51,8 @@ public class AuthController {
         AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
 
         if (user != null && user.getPassword().equals(request.getPassword())) { // Password should be hashed in
-            // 生成JWT令牌                                                                    // production
-            String token = jwtUtil.genToken(user.getUsername());
+            // 生成JWT令牌 // production
+            String token = jwtUtil.genToken(user.getUsername(), user.getId());
             response.setToken(token);
             response.setMessage("登录成功");
         } else {
@@ -74,7 +74,7 @@ public class AuthController {
         user.setPassword(request.getPassword()); // Hash this in production!
         userMapper.insert(user);
 
-        String token = jwtUtil.genToken(user.getUsername());
+        String token = jwtUtil.genToken(user.getUsername(), user.getId());
         AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
         response.setToken(token);
         response.setMessage("注册成功");

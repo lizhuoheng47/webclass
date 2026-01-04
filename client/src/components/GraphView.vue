@@ -86,7 +86,12 @@ watch(() => [props.graphData, props.isRadial], ([newData, isRadialMode]) => {
       const nodeObj = {
         ...n,
         id: String(n.id),
-        name: n.title,
+        name: n.title ? n.title.replace(/(\*\*|__)(.*?)\1/g, '$2') // Bold
+                               .replace(/(\*|_)(.*?)\1/g, '$2')     // Italic
+                               .replace(/`([^`]+)`/g, '$1')         // Code
+                               .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Link
+                               .replace(/[#]+\s/g, '')              // Header
+                               : 'Untitled',
         symbolSize: n.type === 'notebook' ? 50 : (n.weight ? n.weight * 2 + 20 : 30),
       };
 

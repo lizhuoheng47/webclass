@@ -2,7 +2,7 @@ package com.knowledgegraph.system.controller;
 
 import com.knowledgegraph.system.entity.User;
 import com.knowledgegraph.system.mapper.UserMapper;
-import com.knowledgegraph.framework.util.JwtUtil;
+import com.knowledgegraph.common.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -63,7 +63,7 @@ public class UserController {
 
     @PutMapping("/profile")
     public void updateUser(@RequestHeader("Authorization") String authHeader,
-                           @RequestBody Map<String, String> body) {
+            @RequestBody Map<String, String> body) {
         User user = getUserFromToken(authHeader);
         String newUsername = body.get("username");
         if (newUsername != null && !newUsername.isEmpty()) {

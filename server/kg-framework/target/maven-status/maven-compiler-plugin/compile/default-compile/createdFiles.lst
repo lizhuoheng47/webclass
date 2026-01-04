@@ -1,2 +1,3 @@
-com\knowledgegraph\framework\util\JwtUtil.class
+com\knowledgegraph\framework\config\WebMvcConfig.class
+com\knowledgegraph\framework\interceptor\JwtInterceptor.class
 com\knowledgegraph\framework\config\CacheConfig.class
