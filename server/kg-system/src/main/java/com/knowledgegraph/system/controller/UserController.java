@@ -1,5 +1,6 @@
 package com.knowledgegraph.system.controller;
 
+import com.knowledgegraph.common.util.SecurityUtil;
 import com.knowledgegraph.system.entity.User;
 import com.knowledgegraph.system.mapper.UserMapper;
 import com.knowledgegraph.common.util.JwtUtil;
@@ -73,12 +74,23 @@ public class UserController {
     }
 
     @PutMapping("/password")
+//    public void updatePassword(@RequestHeader("Authorization") String authHeader,
+//            @RequestBody Map<String, String> body) {
+//        User user = getUserFromToken(authHeader);
+//        String newPas = body.get("password");
+//        if (newPas != null && !newPas.isEmpty()) {
+//            user.setPassword(newPas); // Hash in prod
+//            userMapper.update(user);
+//        }
+//    }
     public void updatePassword(@RequestHeader("Authorization") String authHeader,
-            @RequestBody Map<String, String> body) {
+                               @RequestBody Map<String, String> body) {
         User user = getUserFromToken(authHeader);
         String newPas = body.get("password");
         if (newPas != null && !newPas.isEmpty()) {
-            user.setPassword(newPas); // Hash in prod
+            // 使用SecurityUtil工具类加密密码
+            String hashedPassword = SecurityUtil.hashPassword(newPas);
+            user.setPassword(hashedPassword);
             userMapper.update(user);
         }
     }
