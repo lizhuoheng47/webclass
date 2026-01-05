@@ -91,6 +91,7 @@ const router = useRouter();
 .actions {
     display: flex;
     gap: 1rem;
+    justify-content: center;
 }
 
 .btn-secondary {

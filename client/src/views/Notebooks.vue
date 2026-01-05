@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import NotebookService from '../api/notebook.js';
+import Layout from '../components/Layout.vue'; // 导入Layout组件
 
 const router = useRouter();
 const notebooks = ref([]);
@@ -17,15 +18,13 @@ const formDesc = ref('');
 const fileInput = ref(null);
 const isImporting = ref(false);
 
-const userId = 1; // Temporary ID
-
 onMounted(() => {
     loadNotebooks();
 });
 
 const loadNotebooks = async () => {
     try {
-        const response = await NotebookService.getUserNotebooks(userId);
+        const response = await NotebookService.getUserNotebooks(1); // 使用固定的userId
         notebooks.value = response.data;
     } catch (error) {
         console.error("加载笔记本失败", error);
@@ -62,7 +61,7 @@ const submitForm = async () => {
             await NotebookService.createNotebook({
                 name: formName.value,
                 description: formDesc.value,
-                userId: userId
+                userId: 1
             });
         }
         showModal.value = false;
@@ -112,70 +111,72 @@ const openNotebook = (id) => {
 </script>
 
 <template>
-  <div class="notebooks-container">
-    <div class="header glass-panel">
-        <div>
-            <h1>📚 我的知识笔记本</h1>
-        </div>
-        <div class="actions">
-            <button class="btn-primary" @click="openCreateModal">
-                <span class="icon">+</span> 新建笔记本
-            </button>
-            <button class="btn-secondary" @click="triggerImport" :disabled="isImporting">
-                <span class="icon" v-if="!isImporting">📥</span>
-                <span class="icon spin" v-else>↻</span>
-                {{ isImporting ? '导入中...' : '导入 Markdown' }}
-            </button>
-            <input type="file" ref="fileInput" @change="handleImport" accept=".md" style="display: none" />
-        </div>
-    </div>
+  <Layout>  <!-- 使用Layout组件包装整个页面 -->
+    <div class="notebooks-container">
+      <div class="header glass-panel">
+          <div>
+              <h1>📚 我的知识笔记本</h1>
+          </div>
+          <div class="actions">
+              <button class="btn-primary" @click="openCreateModal">
+                  <span class="icon">+</span> 新建笔记本
+              </button>
+              <button class="btn-secondary" @click="triggerImport" :disabled="isImporting">
+                  <span class="icon" v-if="!isImporting">📥</span>
+                  <span class="icon spin" v-else>↻</span>
+                  {{ isImporting ? '导入中...' : '导入 Markdown' }}
+              </button>
+              <input type="file" ref="fileInput" @change="handleImport" accept=".md" style="display: none" />
+          </div>
+      </div>
 
-    <div v-if="notebooks.length === 0" class="empty-state glass-panel">
-        <div class="empty-icon">📂</div>
-        <h3>暂无笔记本</h3>
-        <p>创建一个笔记本或导入 Markdown 文件来开始整理您的知识。</p>
-        <button class="btn-primary" @click="openCreateModal">立即创建</button>
-    </div>
+      <div v-if="notebooks.length === 0" class="empty-state glass-panel">
+          <div class="empty-icon">📂</div>
+          <h3>暂无笔记本</h3>
+          <p>创建一个笔记本或导入 Markdown 文件来开始整理您的知识。</p>
+          <button class="btn-primary" @click="openCreateModal">立即创建</button>
+      </div>
 
-    <div class="notebook-grid" v-else>
-        <div v-for="nb in notebooks" :key="nb.id" class="notebook-card glass-panel" @click="openNotebook(nb.id)">
-            <div class="card-content">
-                <div class="card-top">
-                    <div class="icon-placeholder">📘</div>
-                    <div class="card-actions">
-                        <button class="action-btn edit" @click.stop="openEditModal(nb)">✏️</button>
-                        <button class="action-btn delete" @click.stop="deleteNotebook(nb.id)">🗑️</button>
-                    </div>
-                </div>
-                <h3>{{ nb.name }}</h3>
-                <p>{{ nb.description || '暂无描述' }}</p>
-                <div class="meta">
-                    <span>📅 {{ new Date(nb.createdAt).toLocaleDateString() }}</span>
-                    <span>🔗 {{ nb.nodesCount || 0 }} 节点</span> <!-- Optional if backend sends count -->
-                </div>
-            </div>
-        </div>
-    </div>
+      <div class="notebook-grid" v-else>
+          <div v-for="nb in notebooks" :key="nb.id" class="notebook-card glass-panel" @click="openNotebook(nb.id)">
+              <div class="card-content">
+                  <div class="card-top">
+                      <div class="icon-placeholder">📘</div>
+                      <div class="card-actions">
+                          <button class="action-btn edit" @click.stop="openEditModal(nb)">✏️</button>
+                          <button class="action-btn delete" @click.stop="deleteNotebook(nb.id)">🗑️</button>
+                      </div>
+                  </div>
+                  <h3>{{ nb.name }}</h3>
+                  <p>{{ nb.description || '暂无描述' }}</p>
+                  <div class="meta">
+                      <span>📅 {{ new Date(nb.createdAt).toLocaleDateString() }}</span>
+                      <span>🔗 {{ nb.nodesCount || 0 }} 节点</span> <!-- Optional if backend sends count -->
+                  </div>
+              </div>
+          </div>
+      </div>
 
-    <!-- Create/Edit Modal -->
-    <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
-        <div class="modal glass-panel">
-            <h2>{{ isEditing ? '✏️ 编辑笔记本' : '✨ 新建笔记本' }}</h2>
-            <div class="form-group">
-                <label>名称</label>
-                <input v-model="formName" placeholder="例如：Java 基础学习" autofocus @keyup.enter="submitForm"/>
-            </div>
-            <div class="form-group">
-                <label>描述</label>
-                <input v-model="formDesc" placeholder="简要描述内容..." @keyup.enter="submitForm"/>
-            </div>
-            <div class="modal-actions">
-                <button class="btn-text" @click="showModal = false">取消</button>
-                <button class="btn-primary" @click="submitForm">{{ isEditing ? '保存修改' : '立即创建' }}</button>
-            </div>
-        </div>
+      <!-- Create/Edit Modal -->
+      <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
+          <div class="modal glass-panel">
+              <h2>{{ isEditing ? '✏️ 编辑笔记本' : '✨ 新建笔记本' }}</h2>
+              <div class="form-group">
+                  <label>名称</label>
+                  <input v-model="formName" placeholder="例如：Java 基础学习" autofocus @keyup.enter="submitForm"/>
+              </div>
+              <div class="form-group">
+                  <label>描述</label>
+                  <input v-model="formDesc" placeholder="简要描述内容..." @keyup.enter="submitForm"/>
+              </div>
+              <div class="modal-actions">
+                  <button class="btn-text" @click="showModal = false">取消</button>
+                  <button class="btn-primary" @click="submitForm">{{ isEditing ? '保存修改' : '立即创建' }}</button>
+              </div>
+          </div>
+      </div>
     </div>
-  </div>
+  </Layout>  <!-- 结束Layout组件标签 -->
 </template>
 
 <style scoped>

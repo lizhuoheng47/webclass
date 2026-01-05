@@ -563,4 +563,24 @@ onMounted(fetchData);
   background: rgba(245, 169, 166, 0.75); /* 鼠标hover后的亮红色 */
   transform: translateY(-1px); /* 轻微上浮，增强交互 */
 }
+.ai-input-group {
+  display: flex;
+  gap: 5px; /* 保留5px间距 */
+  flex-shrink: 0;
+}
+.ai-input {
+  padding: 10px 12px;
+  border: 1px solid #e0e0e0; /* 恢复边框 */
+  border-radius: 8px; /* 恢复圆角 */
+  flex: 1;
+  background: rgba(255,255,255,0.8);
+}
+.ask-btn {
+  white-space: nowrap;
+  padding: 10px 18px; /* 手动设置上下内边距，和输入框高度对齐 */
+  border: none;
+  border-radius: 8px; /* 恢复圆角 */
+  background: var(--primary);
+  color: white;
+}
 </style>
