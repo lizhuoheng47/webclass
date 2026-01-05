@@ -1,7 +1,9 @@
 package com.knowledgegraph.core.service.impl;
 
 import com.knowledgegraph.core.entity.Node;
+import com.knowledgegraph.core.entity.Notebook;
 import com.knowledgegraph.core.mapper.NodeMapper;
+import com.knowledgegraph.core.mapper.NotebookMapper;
 import com.knowledgegraph.core.service.NodeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,9 @@ public class NodeServiceImpl implements NodeService {
 
     @Autowired
     private NodeMapper nodeMapper;
+    
+    @Autowired
+    private NotebookMapper notebookMapper;
 
     @Override
     public Node createNode(Node node) {
@@ -23,6 +28,14 @@ public class NodeServiceImpl implements NodeService {
         }
         node.setUpdatedAt(LocalDateTime.now());
         nodeMapper.insert(node);
+        
+        // 更新笔记本的 updatedAt 时间戳
+        Notebook notebook = notebookMapper.findById(node.getNotebookId());
+        if (notebook != null) {
+            notebook.setUpdatedAt(LocalDateTime.now());
+            notebookMapper.update(notebook);
+        }
+        
         return node;
     }
 
@@ -30,6 +43,14 @@ public class NodeServiceImpl implements NodeService {
     public Node updateNode(Node node) {
         node.setUpdatedAt(LocalDateTime.now());
         nodeMapper.update(node);
+        
+        // 更新笔记本的 updatedAt 时间戳
+        Notebook notebook = notebookMapper.findById(node.getNotebookId());
+        if (notebook != null) {
+            notebook.setUpdatedAt(LocalDateTime.now());
+            notebookMapper.update(notebook);
+        }
+        
         return nodeMapper.findById(node.getId());
     }
 
