@@ -149,21 +149,34 @@ const handleNodeClick = async (node) => {
 const showAddNodeModal = ref(false);
 const newNodeForm = ref({ title: '', content: '' });
 
-// Create Notebook
+// Create Notebook or Node (depending on context)
 const createNode = async () => {
     if (!newNodeForm.value.title) return alert('标题不能为空');
     try {
-        await axios.post('/api/notebooks', {
-            name: newNodeForm.value.title,
-            description: newNodeForm.value.content,
-            userId: 1
-        });
-        alert('笔记本创建成功！');
+        if (currentNotebookId.value) {
+            // Context: Inside a notebook -> Create a Node
+            await axios.post('/api/nodes', {
+                title: newNodeForm.value.title,
+                content: newNodeForm.value.content,
+                notebookId: currentNotebookId.value,
+                // userId is not needed here as Node usually inherits access or is handled by backend
+            });
+            alert('节点创建成功！');
+        } else {
+            // Context: Root -> Create a Notebook
+            await axios.post('/api/notebooks', {
+                name: newNodeForm.value.title,
+                description: newNodeForm.value.content,
+                // userId removed, backend handles it
+            }); 
+            alert('笔记本创建成功！');
+        }
+        
         showAddNodeModal.value = false;
         newNodeForm.value = { title: '', content: '' };
         fetchData(); // Reload unified graph
     } catch (e) {
-        alert('创建失败');
+        alert('创建失败: ' + (e.response?.data?.message || e.message));
     }
 };
 
@@ -342,7 +355,7 @@ onMounted(fetchData);
         <!-- Add Node Modal -->
         <div v-if="showAddNodeModal" class="modal-overlay" @click.self="showAddNodeModal = false">
             <div class="modal-content glass-panel">
-                <h3>新建笔记本 (根节点)</h3>
+                <h3>{{ currentNotebookId ? '新建知识节点' : '新建笔记本 (根节点)' }}</h3>
                 <div class="form-group">
                     <label>名称</label>
                     <input v-model="newNodeForm.title" placeholder="节点名称" />

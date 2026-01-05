@@ -9,6 +9,7 @@ import com.knowledgegraph.core.mapper.NotebookMapper;
 import com.knowledgegraph.core.service.NodeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import com.knowledgegraph.common.context.UserContext;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,7 +37,12 @@ public class GraphController {
     @GetMapping("/data")
     public Map<String, Object> getGraphData() {
         // 1. 获取数据
-        List<Notebook> notebooks = notebookMapper.findByUserId(1L);
+        Long userId = UserContext.getUserId();
+        // 如果没有用户ID（未登录），返回空数据或抛出异常
+        if (userId == null) {
+            return new HashMap<>();
+        }
+        List<Notebook> notebooks = notebookMapper.findByUserId(userId);
         List<Map<String, Object>> graphNodes = new ArrayList<>();
         List<Map<String, Object>> graphLinks = new ArrayList<>();
 
