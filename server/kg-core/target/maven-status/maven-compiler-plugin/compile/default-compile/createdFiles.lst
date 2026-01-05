@@ -4,12 +4,10 @@ com\knowledgegraph\core\dto\AIDtos$AskResponse.class
 com\knowledgegraph\core\mapper\NodeMapper.class
 com\knowledgegraph\core\controller\NodeController.class
 com\knowledgegraph\core\controller\FileController.class
-com\knowledgegraph\core\service\PathfindingService.class
 com\knowledgegraph\core\dto\GraphData.class
 com\knowledgegraph\core\service\NodeService.class
 com\knowledgegraph\core\dto\GraphData$GraphDataBuilder.class
 com\knowledgegraph\core\controller\LinkController.class
-com\knowledgegraph\core\controller\PathfindingController.class
 com\knowledgegraph\core\entity\Notebook.class
 com\knowledgegraph\core\mapper\NotebookMapper.class
 com\knowledgegraph\core\mapper\LinkMapper.class
