@@ -129,9 +129,9 @@ onMounted(loadUser);
 <style scoped>
 .profile-container { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 .profile-header { display: flex; align-items: center; gap: 30px; padding: 40px; border-radius: 20px; }
-.avatar-wrapper { position: relative; cursor: pointer; border-radius: 50%; overflow: hidden; }
-.avatar-xl { width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--primary); box-shadow: 0 0 20px rgba(0, 122, 255, 0.3); object-fit: cover; }
-.avatar-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); color: white; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; font-size: 0.9rem; }
+.avatar-wrapper { position: relative; cursor: pointer; border-radius: 50%; overflow: hidden; width: 100px; height: 100px; }
+.avatar-xl { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; }
+.avatar-overlay { position: absolute; top: 0; left: 0; width: 100px; height: 100px; background: rgba(0,0,0,0.5); color: white; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; font-size: 0.9rem; border-radius: 50%; }
 .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
 .header-info h2 { font-size: 2rem; margin: 0 0 10px 0; }
 .uid { color: var(--text-muted); margin: 0; }
