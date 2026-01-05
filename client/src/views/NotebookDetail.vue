@@ -283,7 +283,7 @@ const renderedContent = computed(() => {
 </template>
 
 <style scoped>
-.notebook-detail { padding: 20px; height: 100vh; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; margin: 0 auto; }
+.notebook-detail { padding: 20px; min-height: 100vh; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; margin: 0 auto; }
 
 .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; flex-shrink: 0; }
 .header-left { display: flex; gap: 20px; align-items: center; }
@@ -295,11 +295,11 @@ const renderedContent = computed(() => {
 .view-switcher button { background: transparent; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; color: var(--text-muted); font-weight: 500; transition: all 0.2s; }
 .view-switcher button.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
 
-.main-content { display: flex; gap: 20px; flex: 1; overflow: hidden; }
+.main-content { display: flex; gap: 20px; flex: 1; overflow: hidden; max-height: calc(100vh - 140px); }
 
 /* Left Pane */
-.explorer-pane { flex: 4; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; position: relative; }
-.tree-wrapper { padding: 20px; overflow-y: auto; }
+.explorer-pane { flex: 4; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; position: relative; max-height: calc(100vh - 140px); }
+.tree-wrapper { padding: 20px; overflow-y: auto; max-height: calc(100vh - 200px); }
 .graph-wrapper { width: 100%; height: 100%; }
 
 /* Navigation Styles */
@@ -339,7 +339,7 @@ const renderedContent = computed(() => {
 .reader-header { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.3); gap: 20px; }
 .reader-header h2 { margin: 0; font-size: 1.5rem; color: var(--primary); word-break: break-all; }
 .badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
-.reader-body { flex: 1; overflow-y: auto; padding: 30px; line-height: 1.8; color: var(--text-main); font-size: 1.05rem; }
+.reader-body { flex: 1; overflow-y: auto; padding: 30px; line-height: 1.8; color: var(--text-main); font-size: 1.05rem; max-height: calc(100vh - 250px); }
 
 .empty-reader { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; }
 .empty-reader .icon { font-size: 3rem; margin-bottom: 10px; animation: bounce 2s infinite; }

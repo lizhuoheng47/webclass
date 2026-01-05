@@ -135,7 +135,7 @@ const currentPath = computed(() => route.path);
 .content-area {
     flex: 1;
     padding: 2.5vh 20px;
-    overflow: hidden;
+    overflow-y: auto;
     position: relative;
 }
 </style>
