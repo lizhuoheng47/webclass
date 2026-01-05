@@ -52,7 +52,7 @@ onMounted(loadData);
             <div class="user-info">
                 <img :src="userInfo.avatar" class="avatar-lg" />
                 <div>
-                    <h1>早安，{{ userInfo.username }}</h1>
+                    <h1>你好，{{ userInfo.username }}</h1>
                     <p>准备好探索今天的知识宇宙了吗？</p>
                 </div>
             </div>
