@@ -42,11 +42,6 @@ const handleSearchSelect = (node) => {
 const timeTravelMode = ref(false);
 const timeProgress = ref(100);
 
-// Pathfinding State
-const pathfindingMode = ref(false);
-const startNodeId = ref(null);
-const endNodeId = ref(null);
-
 // Link Creation State
 const linkCreationMode = ref(false);
 const linkSourceNode = ref(null);
@@ -266,13 +261,6 @@ onMounted(fetchData);
             
             <div class="divider"></div>
             
-            <div class="toolbar-group">
-                <!-- Time Travel Removed -->
-                <button class="icon-btn" @click="pathfindingMode = !pathfindingMode" :class="{active: pathfindingMode}">
-                    🧭 路径探索
-                </button>
-            </div>
-            <div class="divider"></div>
             <div class="toolbar-group">
                 <button class="icon-btn" @click="linkCreationMode = !linkCreationMode; linkSourceNode = null" :class="{active: linkCreationMode}">
                     🔗 连线

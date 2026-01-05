@@ -21,6 +21,15 @@ const loadUser = async () => {
     }
 };
 
+const formatDate = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
 const updateProfile = async () => {
     try {
         const token = localStorage.getItem('token');
@@ -92,7 +101,7 @@ onMounted(loadUser);
             </div>
             <div class="header-info">
                 <h2>{{ user.username }}</h2>
-                <p class="uid">UID: {{ user.id }} | 加入时间: {{ user.createdAt }}</p>
+                <p class="uid">UID: {{ user.id }} | 注册: {{ formatDate(user.createdAt) }}</p>
             </div>
         </div>
 
