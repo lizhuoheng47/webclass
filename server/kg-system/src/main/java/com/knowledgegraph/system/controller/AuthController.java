@@ -3,6 +3,7 @@ package com.knowledgegraph.system.controller;
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;
 import cn.hutool.core.util.IdUtil;
+import com.knowledgegraph.common.util.SecurityUtil;
 import com.knowledgegraph.system.dto.AuthDtos;
 import com.knowledgegraph.system.entity.User;
 import com.knowledgegraph.system.mapper.UserMapper;
@@ -44,36 +45,60 @@ public class AuthController {
 
     @PostMapping("/login")
     public AuthDtos.AuthResponse login(@RequestBody AuthDtos.LoginRequest request) {
-        // 验证验证码
+//        // 验证验证码
+//        validateCaptcha(request.getCaptchaKey(), request.getCaptchaCode());
+//        // 验证用户名和密码
+//        User user = userMapper.findByUsername(request.getUsername());
+//        AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
+//
+//        if (user != null && user.getPassword().equals(request.getPassword())) { // Password should be hashed in
+//            // 生成JWT令牌 // production
+//            String token = jwtUtil.genToken(user.getUsername(), user.getId());
+//            response.setToken(token);
+//            response.setMessage("登录成功");
+//        } else {
+//            throw new RuntimeException("验证失败，用户名或密码错误");
+//        }
+//        return response;
         validateCaptcha(request.getCaptchaKey(), request.getCaptchaCode());
-        // 验证用户名和密码
         User user = userMapper.findByUsername(request.getUsername());
-        AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
-
-        if (user != null && user.getPassword().equals(request.getPassword())) { // Password should be hashed in
-            // 生成JWT令牌 // production
+        if (user != null && SecurityUtil.matches(request.getPassword(), user.getPassword())) {
             String token = jwtUtil.genToken(user.getUsername(), user.getId());
+            AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
             response.setToken(token);
             response.setMessage("登录成功");
-        } else {
-            throw new RuntimeException("验证失败，用户名或密码错误");
+            return response;
         }
-        return response;
+        throw new RuntimeException("用户名或密码错误");
     }
 
     @PostMapping("/register")
     public AuthDtos.AuthResponse register(@RequestBody AuthDtos.RegisterRequest request) {
+//        validateCaptcha(request.getCaptchaKey(), request.getCaptchaCode());
+//
+//        if (userMapper.findByUsername(request.getUsername()) != null) {
+//            throw new RuntimeException("用户已经存在");
+//        }
+//
+//        User user = new User();
+//        user.setUsername(request.getUsername());
+//        user.setPassword(request.getPassword()); // Hash this in production!
+//        userMapper.insert(user);
+//
+//        String token = jwtUtil.genToken(user.getUsername(), user.getId());
+//        AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
+//        response.setToken(token);
+//        response.setMessage("注册成功");
+//        return response;
         validateCaptcha(request.getCaptchaKey(), request.getCaptchaCode());
-
         if (userMapper.findByUsername(request.getUsername()) != null) {
             throw new RuntimeException("用户已经存在");
         }
-
         User user = new User();
         user.setUsername(request.getUsername());
-        user.setPassword(request.getPassword()); // Hash this in production!
+        // 使用 SecurityUtil 加密密码
+        user.setPassword(SecurityUtil.hashPassword(request.getPassword()));
         userMapper.insert(user);
-
         String token = jwtUtil.genToken(user.getUsername(), user.getId());
         AuthDtos.AuthResponse response = new AuthDtos.AuthResponse();
         response.setToken(token);
