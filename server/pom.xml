@@ -40,6 +40,14 @@
 				<artifactId>kg-common</artifactId>
 				<version>${knowledgegraph.version}</version>
 			</dependency>
+
+			<dependency>
+				<groupId>com.baomidou</groupId>
+				<artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+				<version>${mybatis-plus.version}</version>
+			</dependency>
+
+
 			<dependency>
 				<groupId>com.knowledgegraph</groupId>
 				<artifactId>kg-framework</artifactId>
@@ -57,16 +65,12 @@
 			</dependency>
 
 			<!-- 3rd Party -->
-			<dependency>
-				<groupId>org.mybatis.spring.boot</groupId>
-				<artifactId>mybatis-spring-boot-starter</artifactId>
-				<version>3.0.3</version>
-			</dependency>
-			<dependency>
-				<groupId>com.baomidou</groupId>
-				<artifactId>mybatis-plus-spring-boot3-starter</artifactId>
-				<version>${mybatis-plus.version}</version>
-			</dependency>
+<!--			<dependency>-->
+<!--				<groupId>org.mybatis.spring.boot</groupId>-->
+<!--				<artifactId>mybatis-spring-boot-starter</artifactId>-->
+<!--				<version>3.0.3</version>-->
+<!--			</dependency>-->
+
 
 			<!-- https://mvnrepository.com/artifact/cn.hutool/hutool-all -->
 			<dependency>

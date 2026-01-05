@@ -103,7 +103,7 @@ const currentPath = computed(() => route.path);
 
 .menu-item:hover {
     background: rgba(255,255,255,0.05);
-    color: white;
+    color: #124feb;
 }
 
 .menu-item.active {

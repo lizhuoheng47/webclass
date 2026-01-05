@@ -116,7 +116,7 @@ watch(() => props.node, () => {
 
 <style scoped>
 .sidebar {
-  position: absolute;
+  position: fixed;
   right: 20px;
   top: 20px;
   bottom: 20px;
@@ -126,6 +126,7 @@ watch(() => props.node, () => {
   flex-direction: column;
   transition: transform 0.3s ease;
   z-index: 10;
+
 }
 
 .node-content h2 { margin-top: 0; color: var(--primary); }
@@ -174,4 +175,5 @@ watch(() => props.node, () => {
     justify-content: center;
     color: var(--text-muted);
 }
+
 </style>

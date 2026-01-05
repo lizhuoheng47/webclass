@@ -242,7 +242,7 @@ onMounted(fetchData);
             <div v-if="currentNotebookId" class="divider"></div>
 
             <div class="search-box">
-                <input v-model="searchQuery" :placeholder="currentNotebookId ? '在当前笔记本中搜索...' : '🔍 搜索笔记本...'" />
+                <input v-model="searchQuery" :placeholder="currentNotebookId ? '在当前笔记本中搜索...' : '🔍 搜索笔记本...'" class="search-input"/>
                 <div v-if="searchQuery" class="search-results glass-panel">
                      <div v-for="node in searchResults" :key="node.id" class="result-item" @click="handleSearchSelect(node)">
                          {{ node.title }}
@@ -282,9 +282,9 @@ onMounted(fetchData);
             />
         </main>
 
-        <!-- Right Drawer (Sidebar) -->
+        <!-- Right Drawer (Sidebar)+滚动 -->
         <div class="drawer glass-panel" :class="{ open: !!selectedNode }">
-            <div v-if="selectedNode">
+            <div class="drawer-inner" v-if="selectedNode">
                 <div class="drawer-header">
                     <MarkdownRenderer tag="h2" :content="selectedNode.title" inline />
                     <button class="close-btn" @click="selectedNode = null">×</button>
@@ -326,6 +326,7 @@ onMounted(fetchData);
                                 placeholder="对此节点向 AI 提问..." 
                                 @keyup.enter="askAI"
                                 :disabled="isAiLoading"
+                                class="ai-input"
                             />
                             <button class="btn-primary ask-btn" @click="askAI" :disabled="isAiLoading">
                                 {{ isAiLoading ? '...' : '提问' }}
@@ -345,11 +346,11 @@ onMounted(fetchData);
                 <h3>新建笔记本 (根节点)</h3>
                 <div class="form-group">
                     <label>名称</label>
-                    <input v-model="newNodeForm.title" placeholder="节点名称" />
+                    <input v-model="newNodeForm.title" placeholder="节点名称" class="modal-input" />
                 </div>
                 <div class="form-group">
                     <label>内容</label>
-                    <textarea v-model="newNodeForm.content" placeholder="支持 Markdown 格式..." rows="5"></textarea>
+                    <textarea v-model="newNodeForm.content" placeholder="支持 Markdown 格式..." rows="5" class="modal-textarea"></textarea>
                 </div>
                 <div class="modal-actions">
                     <button class="btn-primary" @click="createNode">创建</button>
@@ -383,9 +384,12 @@ onMounted(fetchData);
 .result-item.empty { color: var(--text-muted); cursor: default; }
 
 .toolbar-group { display: flex; gap: 10px; }
+.toolbar-group:hover{
+  color: #124feb;
+}
 .divider { width: 1px; height: 20px; background: var(--border); }
 .icon-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
-.icon-btn:hover { border-color: var(--primary); color: white; }
+.icon-btn:hover { border-color: var(--primary); color: #124feb; }
 .icon-btn.active { background: var(--primary); color: black; border-color: var(--primary); }
 
 .graph-area { width: 100%; height: 100%; }
@@ -399,35 +403,151 @@ onMounted(fetchData);
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
 
 /* Drawer Styles */
-.drawer { 
-    position: absolute; top: 20px; right: 20px; bottom: 20px; width: 350px; 
-    transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    z-index: 100;
+/* 抽屉样式 - 核心滚动优化 */
+.drawer {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  width: 380px;
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  z-index: 100;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
 }
 .drawer.open { transform: translateX(0); }
 
-.drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); }
-.drawer-header h2 { margin: 0; font-size: 1.4rem; color: #333; }
-.close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
-
-.drawer-content { padding-top: 20px; display: flex; flex-direction: column; gap: 20px; flex: 1; overflow-y: auto; }
-.meta-section { display: flex; gap: 10px; }
-.tag { background: #e6f7ff; color: #1890ff; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; }
-.description { color: #666; line-height: 1.6; }
-
-.full-width { width: 100%; padding: 12px; font-size: 1rem; border-radius: 8px; margin-top: 10px; text-align: center; }
-.ai-section { margin-top: auto; border-top: 1px dashed #ccc; padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
-.ai-input-group { display: flex; gap: 10px; }
-.ai-input-group input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; flex: 1; }
-.ai-response {
-    background: rgba(0,0,0,0.05);
-    padding: 10px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    max-height: 200px;
-    overflow-y: auto;
-    border-left: 3px solid var(--primary);
+/* 抽屉内部容器 - 关键：设置flex布局和滚动 */
+.drawer-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px; /* 统一内边距，避免margin导致滚动问题 */
 }
-.ask-btn { white-space: nowrap; }
+
+/* 抽屉头部 */
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0 15px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0; /* 不收缩 */
+}
+.drawer-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #333;
+}
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #999;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.close-btn:hover {
+  background: #f5f5f5;
+  color: #666;
+}
+
+/* 抽屉内容 - 核心：可滚动区域 */
+.drawer-content {
+  flex: 1; /* 占满剩余高度 */
+  overflow-y: auto; /* 垂直滚动 */
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scrollbar-width: thin; /* 细滚动条 */
+  scrollbar-color: #ddd #f5f5f5;
+}
+
+/* 自定义滚动条样式（webkit） */
+.drawer-content::-webkit-scrollbar {
+  width: 6px;
+}
+.drawer-content::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 3px;
+}
+.drawer-content::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 3px;
+}
+.drawer-content::-webkit-scrollbar-thumb:hover {
+  background: #bbb;
+}
+
+/* 元信息区域 */
+.meta-section { display: flex; gap: 10px; flex-shrink: 0; }
+.tag {
+  background: #e6f7ff;
+  color: #1890ff;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+/* 描述区域 - 确保内容可滚动 */
+.description-container {
+  line-height: 1.6;
+  color: #333;
+  flex-shrink: 1;
+}
+/* 按钮区域 - 间距+居中 */
+.actions-area {
+  display: flex;
+  flex-direction: column;
+  gap: 15px; /* 按钮之间的间距 */
+  align-items: center; /* 水平居中 */
+  padding: 10px 0;
+}
+.actions {
+  width: 100%; /* 按钮容器占满宽度 */
+}
+
+.full-width {
+  width: 90%; /* 按钮宽度略窄，视觉更居中 */
+  padding: 12px;
+  font-size: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  margin: 0 auto; /* 按钮本身居中 */
+}
+/* 主按钮样式（进入笔记本） */
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* 危险按钮样式（删除节点）- 鼠标移上去变红 */
+.btn-danger {
+  border: 1px solid rgba(255, 71, 87, 0.5);
+  color: #ff4757;
+  border: #eca1a1 solid 1px;
+  background: white;
+}
+.btn-danger:hover {
+  background: rgba(245, 169, 166, 0.75); /* 鼠标hover后的亮红色 */
+  transform: translateY(-1px); /* 轻微上浮，增强交互 */
+}
 </style>

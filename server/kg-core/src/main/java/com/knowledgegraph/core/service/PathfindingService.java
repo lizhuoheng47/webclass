@@ -70,12 +70,15 @@ public class PathfindingService {
             curr = parentMap.get(curr);
         }
 
-        // Fetch Node objects (Optimization: Fetch only needed nodes)
-        // For simplicity, we fetch from a map of all nodes, but in prod, fetch by ID
-        // list
-        List<Node> allNodes = nodeMapper.findAll();
-        Map<Long, Node> nodeMap = allNodes.stream().collect(Collectors.toMap(Node::getId, node -> node));
+        // Fetch only the nodes that are part of the path
+        List<Node> pathNodes = new ArrayList<>();
+        for (Long nodeId : pathIds) {
+            Node node = nodeMapper.findById(nodeId);
+            if (node != null) {
+                pathNodes.add(node);
+            }
+        }
 
-        return pathIds.stream().map(nodeMap::get).collect(Collectors.toList());
+        return pathNodes;
     }
 }
