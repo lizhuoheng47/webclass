@@ -186,7 +186,14 @@ const requestDelete = () => {
 const confirmDelete = async (deleteChildren) => {
     if (!selectedNode.value) return;
     try {
-        await NotebookService.deleteNode(selectedNode.value.id, deleteChildren);
+        // 根据节点类型选择不同的删除API
+        if (selectedNode.value.type === 'notebook') {
+            // 如果是根节点（notebook），使用notebook删除API
+            await NotebookService.deleteNotebook(selectedNode.value.rawId);
+        } else {
+            // 如果是普通节点，使用节点删除API
+            await NotebookService.deleteNode(selectedNode.value.id, deleteChildren);
+        }
         showDeleteConfirm.value = false;
         selectedNode.value = null; // Close drawer
         alert('删除成功');
