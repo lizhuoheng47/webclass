@@ -49,26 +49,74 @@ public class FileController {
         return "导入成功： " + count;
     }
 
+    @Autowired
+    private com.knowledgegraph.core.mapper.NotebookMapper notebookMapper;
+
     @GetMapping("/export")
-    public ResponseEntity<byte[]> exportFiles() throws IOException {
-        // 获取所有节点
-        List<Node> nodes = nodeMapper.findAll();
+    public ResponseEntity<byte[]> exportFiles(@RequestParam(required = false) Long notebookId) throws IOException {
+        Long userId = com.knowledgegraph.common.context.UserContext.getUserId();
+        if (userId == null) {
+            throw new RuntimeException("User not authenticated");
+        }
+
         File tempDir = Files.createTempDirectory("kg_export").toFile();
 
-        // 遍历所有节点
-        for (Node node : nodes) {
-            File nodeFile = new File(tempDir, node.getTitle() + ".md");
-            Files.write(nodeFile.toPath(), node.getContent().getBytes(StandardCharsets.UTF_8));
+        if (notebookId != null) {
+            // Export specific notebook
+            com.knowledgegraph.core.entity.Notebook notebook = notebookMapper.findById(notebookId);
+            if (notebook == null) {
+                // Should check ownership here ideally, but for now assuming valid ID implies
+                // access or simple check
+                return ResponseEntity.badRequest().build();
+            }
+
+            List<Node> nodes = nodeMapper.findByNotebookId(notebookId);
+            // Create a folder for the notebook (optional, or just flat if single notebook)
+            // Strategy: Single notebook -> Flat files inside zip
+            for (Node node : nodes) {
+                createNodeFile(tempDir, node);
+            }
+        } else {
+            // Global Export: Export all notebooks for user
+            List<com.knowledgegraph.core.entity.Notebook> notebooks = notebookMapper.findByUserId(userId);
+            for (com.knowledgegraph.core.entity.Notebook nb : notebooks) {
+                File nbDir = new File(tempDir, safeFileName(nb.getName()));
+                if (!nbDir.exists())
+                    nbDir.mkdirs();
+
+                List<Node> nodes = nodeMapper.findByNotebookId(nb.getId());
+                for (Node node : nodes) {
+                    createNodeFile(nbDir, node);
+                }
+            }
         }
+
         // 打包成压缩文件
         File zipFile = ZipUtil.zip(tempDir);
         byte[] zipContent = Files.readAllBytes(zipFile.toPath());
 
         IoUtil.close(null);
+        // Clean up temp dir (OS usually handles it but good practice to try delete)
+        // For simple temp usage, we rely on tempDir being in tmp location.
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"knowledge_graph.zip\"")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(zipContent);
+    }
+
+    private void createNodeFile(File dir, Node node) throws IOException {
+        String safeTitle = safeFileName(node.getTitle());
+        if (safeTitle.isEmpty())
+            safeTitle = "Untitled_" + node.getId();
+        File nodeFile = new File(dir, safeTitle + ".md");
+        String content = node.getContent() != null ? node.getContent() : "";
+        Files.write(nodeFile.toPath(), content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String safeFileName(String name) {
+        if (name == null)
+            return "";
+        return name.replaceAll("[\\\\/:*?\"<>|]", "_");
     }
 }

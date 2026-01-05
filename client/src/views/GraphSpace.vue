@@ -102,8 +102,36 @@ const handleFileUpload = async (event) => {
     event.target.value = ''; // Reset input
 };
 
-const triggerExport = () => {
-    window.location.href = 'http://localhost:8080/api/files/export';
+const triggerExport = async () => {
+    try {
+        let url = '/api/files/export';
+        if (currentNotebookId.value) {
+            url += `?notebookId=${currentNotebookId.value}`;
+        }
+        
+        const response = await axios.get(url, {
+            responseType: 'blob'
+        });
+        
+        // Create blob link to download
+        const href = URL.createObjectURL(response.data);
+        
+        // create "a" HTML element with href to file & click
+        const link = document.createElement('a');
+        link.href = href;
+        link.setAttribute('download', 'knowledge_graph.zip'); // or extract filename from header
+        document.body.appendChild(link);
+        link.click();
+        
+        // clean up "a" element & remove ObjectURL
+        document.body.removeChild(link);
+        URL.revokeObjectURL(href);
+        
+        alert('导出成功');
+    } catch (e) {
+        console.error('Export failed', e);
+        alert('导出失败: ' + (e.response?.data?.message || e.message));
+    }
 };
 
 // Direct data pass-through since Time Travel is removed
