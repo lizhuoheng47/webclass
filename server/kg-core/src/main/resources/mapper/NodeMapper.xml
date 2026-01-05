@@ -64,6 +64,32 @@
         WHERE parent_id = #{parentId}
         ORDER BY ordering ASC, id ASC
     </select>
+    
+    <resultMap id="UserNodeResultMap" type="com.knowledgegraph.core.entity.Node">
+        <id column="n_id" property="id" jdbcType="BIGINT"/>
+        <result column="n_title" property="title" jdbcType="VARCHAR"/>
+        <result column="n_content" property="content" jdbcType="VARCHAR"/>
+        <result column="n_type" property="type" jdbcType="VARCHAR"/>
+        <result column="n_weight" property="weight" jdbcType="INTEGER"/>
+        <result column="n_progress" property="progress" jdbcType="INTEGER"/>
+        <result column="n_created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="n_updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <result column="n_notebook_id" property="notebookId" jdbcType="BIGINT"/>
+        <result column="n_parent_id" property="parentId" jdbcType="BIGINT"/>
+        <result column="n_level" property="level" jdbcType="INTEGER"/>
+        <result column="n_ordering" property="ordering" jdbcType="INTEGER"/>
+    </resultMap>
+    
+    <select id="findByUserId" resultMap="UserNodeResultMap">
+        SELECT n.id as n_id, n.title as n_title, n.content as n_content, n.type as n_type, 
+               n.weight as n_weight, n.progress as n_progress, n.created_at as n_created_at, 
+               n.updated_at as n_updated_at, n.notebook_id as n_notebook_id, n.parent_id as n_parent_id, 
+               n.level as n_level, n.ordering as n_ordering
+        FROM nodes n
+        INNER JOIN notebooks nb ON n.notebook_id = nb.id
+        WHERE nb.user_id = #{userId}
+        ORDER BY n.id DESC
+    </select>
 
     <delete id="deleteById">
         DELETE FROM nodes WHERE id = #{id}

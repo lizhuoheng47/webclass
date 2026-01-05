@@ -131,4 +131,12 @@ VALUES (
         NOW()
     );
 
+-- Sample nodes for testing
+INSERT INTO `nodes` (`title`, `content`, `type`, `notebook_id`, `parent_id`, `level`, `ordering`) VALUES
+('知识图谱', '知识图谱是一种用于表示知识和知识之间关系的数据结构。', 'concept', 1, NULL, 0, 1),
+('节点', '节点是知识图谱中的基本单元，代表一个实体或概念。', 'concept', 1, 1, 1, 1),
+('关系', '关系表示节点之间的连接，描述了它们之间的联系。', 'concept', 1, 1, 1, 2),
+('属性', '属性是节点的特征，描述了节点的具体信息。', 'concept', 1, 1, 1, 3),
+('应用', '知识图谱在搜索引擎、推荐系统等领域有广泛应用。', 'application', 1, 1, 1, 4);
+
 SET FOREIGN_KEY_CHECKS = 1;

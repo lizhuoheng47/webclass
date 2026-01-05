@@ -14,12 +14,19 @@ const loadData = async () => {
         const token = localStorage.getItem('token');
         const headers = { Authorization: `Bearer ${token}` };
         
-        const [statsRes, userRes, nbRes] = await Promise.all([
-            axios.get('/api/stats/dashboard', { headers }),
-            axios.get('/api/user/me', { headers }),
-            axios.get('/api/notebooks?userId=1', { headers }) // Fetch recent notebooks
+        // 先获取用户信息
+        const userRes = await axios.get('/api/user/me', { headers });
+        userInfo.value = userRes.data;
+        console.log("获取到的用户信息:", userRes.data);
+        console.log("用户ID:", userRes.data.id);
+        
+        // 然后使用用户ID获取其他数据
+        const [statsRes, nbRes] = await Promise.all([
+            axios.get(`/api/stats/dashboard?userId=${userRes.data.id}`, { headers }),
+            axios.get(`/api/notebooks?userId=${userRes.data.id}`, { headers }) // Fetch recent notebooks
         ]);
         
+        console.log("获取到的统计数据:", statsRes.data);
         stats.value = statsRes.data;
         userInfo.value = userRes.data;
         // 按更新时间排序，显示最近一次更新的笔记本

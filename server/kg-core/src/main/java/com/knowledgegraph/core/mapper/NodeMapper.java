@@ -19,4 +19,6 @@ public interface NodeMapper {
     List<Node> findByNotebookId(Long notebookId);
 
     List<Node> findByParentId(Long parentId);
+    
+    List<Node> findByUserId(Long userId);
 }

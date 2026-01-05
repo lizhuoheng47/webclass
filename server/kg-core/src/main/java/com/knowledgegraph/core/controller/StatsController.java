@@ -1,5 +1,6 @@
 package com.knowledgegraph.core.controller;
 
+import com.knowledgegraph.core.entity.Node;
 import com.knowledgegraph.core.mapper.NodeMapper;
 import com.knowledgegraph.core.mapper.NotebookMapper;
 import com.knowledgegraph.system.mapper.UserMapper;
@@ -8,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -28,12 +30,23 @@ public class StatsController {
     // private LinkMapper linkMapper;
 
     @GetMapping("/dashboard")
-    public Map<String, Object> getDashboardStats() {
+    public Map<String, Object> getDashboardStats(@RequestParam(required = false) Long userId) {
         Map<String, Object> stats = new HashMap<>();
 
-        // Count Nodes
-        // Assuming findAll returns list, size() is count. Ideally use count() query.
-        int nodeCount = nodeMapper.findAll().size();
+        // Count Nodes for specific user or all nodes
+        int nodeCount;
+        if (userId != null) {
+            // Get nodes belonging to this user through their notebooks
+            System.out.println("查询用户ID为 " + userId + " 的节点数");
+            List<Node> userNodes = nodeMapper.findByUserId(userId);
+            nodeCount = userNodes.size();
+            System.out.println("找到 " + nodeCount + " 个节点");
+        } else {
+            // If no userId provided, count all nodes
+            System.out.println("查询所有节点数");
+            nodeCount = nodeMapper.findAll().size();
+            System.out.println("找到 " + nodeCount + " 个节点");
+        }
         stats.put("nodes", nodeCount);
 
         // Count Users
