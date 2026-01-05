@@ -143,35 +143,72 @@ const handleNodeClick = async (node) => {
 
 const showAddNodeModal = ref(false);
 const newNodeForm = ref({ title: '', content: '' });
+const editingNodeId = ref(null);
 
-// Create Notebook or Node (depending on context)
-const createNode = async () => {
+const openAddModal = () => {
+    editingNodeId.value = null;
+    newNodeForm.value = { title: '', content: '' };
+    showAddNodeModal.value = true;
+};
+
+const openEditModal = () => {
+    if (!selectedNode.value) return;
+    // Prefer rawId (DB ID) over id (Graph ID), though they might be same for nodes
+    editingNodeId.value = selectedNode.value.rawId || selectedNode.value.id;
+    newNodeForm.value = { 
+        title: selectedNode.value.title, 
+        content: selectedNode.value.content 
+    };
+    showAddNodeModal.value = true;
+};
+
+// Create or Update Notebook/Node
+const saveNode = async () => {
     if (!newNodeForm.value.title) return alert('标题不能为空');
     try {
-        if (currentNotebookId.value) {
-            // Context: Inside a notebook -> Create a Node
-            await axios.post('/api/nodes', {
+        if (editingNodeId.value) {
+            // Update Mode
+            if (selectedNode.value.type === 'notebook') {
+                alert('暂不支持在图谱中直接编辑笔记本信息'); 
+                // Future: Implement PUT /api/notebooks
+                return;
+            }
+            
+            const res = await axios.put(`/api/nodes/${editingNodeId.value}`, {
                 title: newNodeForm.value.title,
                 content: newNodeForm.value.content,
                 notebookId: currentNotebookId.value,
-                // userId is not needed here as Node usually inherits access or is handled by backend
+                id: editingNodeId.value
             });
-            alert('节点创建成功！');
+            
+            // Update local selection
+            selectedNode.value = { ...selectedNode.value, ...res.data };
+            alert('更新成功！');
         } else {
-            // Context: Root -> Create a Notebook
-            await axios.post('/api/notebooks', {
-                name: newNodeForm.value.title,
-                description: newNodeForm.value.content,
-                // userId removed, backend handles it
-            }); 
-            alert('笔记本创建成功！');
+            // Create Mode
+            if (currentNotebookId.value) {
+                // Context: Inside a notebook -> Create a Node
+                await axios.post('/api/nodes', {
+                    title: newNodeForm.value.title,
+                    content: newNodeForm.value.content,
+                    notebookId: currentNotebookId.value,
+                });
+                alert('节点创建成功！');
+            } else {
+                // Context: Root -> Create a Notebook
+                await axios.post('/api/notebooks', {
+                    name: newNodeForm.value.title,
+                    description: newNodeForm.value.content,
+                }); 
+                alert('笔记本创建成功！');
+            }
         }
         
         showAddNodeModal.value = false;
         newNodeForm.value = { title: '', content: '' };
         fetchData(); // Reload unified graph
     } catch (e) {
-        alert('创建失败: ' + (e.response?.data?.message || e.message));
+        alert('操作失败: ' + (e.response?.data?.message || e.message));
     }
 };
 
@@ -272,7 +309,7 @@ onMounted(fetchData);
                 <button class="icon-btn" @click="linkCreationMode = !linkCreationMode; linkSourceNode = null" :class="{active: linkCreationMode}">
                     🔗 连线
                 </button>
-                <button class="icon-btn" @click="showAddNodeModal = true">➕ 添加</button>
+                <button class="icon-btn" @click="openAddModal">➕ 添加</button>
                 <button class="icon-btn" @click="triggerImport">📥 导入</button>
                 <input type="file" ref="fileInput" multiple accept=".md" style="display:none" @change="handleFileUpload" />
                 <button class="icon-btn" @click="triggerExport">📤 导出</button>
@@ -295,7 +332,10 @@ onMounted(fetchData);
             <div class="drawer-inner" v-if="selectedNode">
                 <div class="drawer-header">
                     <MarkdownRenderer tag="h2" :content="selectedNode.title" inline />
-                    <button class="close-btn" @click="selectedNode = null">×</button>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button v-if="selectedNode.type !== 'notebook'" class="icon-btn" @click="openEditModal" title="编辑">✏️</button>
+                        <button class="close-btn" @click="selectedNode = null">×</button>
+                    </div>
                 </div>
                 <div class="drawer-content">
                     <div class="meta-section">
@@ -351,7 +391,7 @@ onMounted(fetchData);
         <!-- Add Node Modal -->
         <div v-if="showAddNodeModal" class="modal-overlay" @click.self="showAddNodeModal = false">
             <div class="modal-content glass-panel">
-                <h3>{{ currentNotebookId ? '新建知识节点' : '新建笔记本 (根节点)' }}</h3>
+                <h3>{{ editingNodeId ? '编辑节点' : (currentNotebookId ? '新建知识节点' : '新建笔记本 (根节点)') }}</h3>
                 <div class="form-group">
                     <label>名称</label>
                     <input v-model="newNodeForm.title" placeholder="节点名称" class="modal-input" />
@@ -361,7 +401,7 @@ onMounted(fetchData);
                     <textarea v-model="newNodeForm.content" placeholder="支持 Markdown 格式..." rows="5" class="modal-textarea"></textarea>
                 </div>
                 <div class="modal-actions">
-                    <button class="btn-primary" @click="createNode">创建</button>
+                    <button class="btn-primary" @click="saveNode">{{ editingNodeId ? '保存' : '创建' }}</button>
                     <button class="icon-btn" @click="showAddNodeModal = false">取消</button>
                 </div>
             </div>

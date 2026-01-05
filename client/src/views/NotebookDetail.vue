@@ -3,15 +3,17 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import NotebookService from '../api/notebook.js';
 import TreeNode from '../components/TreeNode.vue';
+import GraphView from '../components/GraphView.vue';
 import MarkdownRenderer from '../components/MarkdownRenderer.vue';
 
 const route = useRoute();
 const router = useRouter();
 const notebook = ref(null);
 const treeData = ref([]);
+const graphData = ref({ nodes: [], links: [] });
 const loading = ref(true);
 
-// View Mode: 'tree' only (graph view removed)
+// View Mode: 'tree' or 'graph'
 const viewMode = ref('tree');
 
 // Selected Node & Content
@@ -31,6 +33,7 @@ onMounted(async () => {
         notebook.value = nbRes.data;
         
         await loadNodes(nbId);
+        await loadGraphData(nbId);
     } catch (error) {
         console.error("加载失败", error);
     } finally {
@@ -41,6 +44,15 @@ onMounted(async () => {
 const loadNodes = async (notebookId) => {
     const nodesRes = await NotebookService.getNotebookNodes(notebookId);
     treeData.value = buildTree(nodesRes.data);
+};
+
+const loadGraphData = async (notebookId) => {
+    try {
+        const res = await NotebookService.getNotebookGraph(notebookId);
+        graphData.value = res.data;
+    } catch (e) {
+        console.error("加载图谱数据失败", e);
+    }
 };
 
 const buildTree = (nodes) => {
@@ -159,6 +171,7 @@ const confirmDelete = async (deleteChildren) => {
         selectedNode.value = null; 
         const nbId = route.params.id;
         await loadNodes(nbId);
+        await loadGraphData(nbId);
     } catch (error) {
         alert("删除失败");
     }
@@ -191,6 +204,7 @@ const renderedContent = computed(() => {
         </div>
         <div class="view-switcher">
             <button :class="{active: viewMode === 'tree'}" @click="viewMode = 'tree'">🌳 目录视图</button>
+            <button :class="{active: viewMode === 'graph'}" @click="viewMode = 'graph'">🕸️ 内部图谱</button>
         </div>
     </div>
 
