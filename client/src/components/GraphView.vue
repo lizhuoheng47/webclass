@@ -10,7 +10,7 @@ const props = defineProps({
   isRadial: Boolean
 });
 
-const emit = defineEmits(['nodeClick']);
+const emit = defineEmits(['nodeClick', 'linkClick']);
 
 const initChart = () => {
   if (!chartContainer.value) return;
@@ -70,6 +70,8 @@ const initChart = () => {
   chartInstance.on('click', (params) => {
     if (params.dataType === 'node') {
       emit('nodeClick', params.data);
+    } else if (params.dataType === 'edge') {
+      emit('linkClick', params.data);
     }
   });
   
@@ -109,11 +111,13 @@ watch(() => [props.graphData, props.isRadial], ([newData, isRadialMode]) => {
     });
     
     const links = newData.links.map(l => ({
+      id: l.id, // Pass ID for deletion
       source: String(l.source),
       target: String(l.target),
       lineStyle: {
          type: l.type === 'structure' ? 'dashed' : 'solid',
-         opacity: l.type === 'structure' ? 0.3 : 0.8
+         opacity: l.type === 'structure' ? 0.3 : 0.8,
+         width: 4 // Make it easier to click
       }
     }));
     

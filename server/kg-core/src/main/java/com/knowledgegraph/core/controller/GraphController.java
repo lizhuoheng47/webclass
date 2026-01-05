@@ -120,6 +120,7 @@ public class GraphController {
 
         for (Link link : links) {
             Map<String, Object> l = new HashMap<>();
+            l.put("id", link.getId());
             l.put("source", String.valueOf(link.getSourceId()));
             l.put("target", String.valueOf(link.getTargetId()));
             l.put("type", "relation");

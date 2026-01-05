@@ -44,6 +44,7 @@ const timeProgress = ref(100);
 
 // Link Creation State
 const linkCreationMode = ref(false);
+const linkDeletionMode = ref(false);
 const linkSourceNode = ref(null);
 
 const fetchData = async () => {
@@ -139,6 +140,22 @@ const handleNodeClick = async (node) => {
 
     // 普通点击：选择节点查看详情
     selectedNode.value = node;
+};
+
+const handleLinkClick = async (link) => {
+    // 连线模式下不处理连线点击
+    if (linkCreationMode.value || !linkDeletionMode.value) return;
+
+    if (confirm('确定要删除这条连线吗？')) {
+        try {
+            await axios.delete(`/api/links/${link.id}`);
+            alert('连线删除成功');
+            fetchData();
+        } catch (e) {
+             console.error(e); // Debug
+            alert('删除失败: ' + (e.response?.data?.message || e.message));
+        }
+    }
 };
 
 const showAddNodeModal = ref(false);
@@ -306,8 +323,11 @@ onMounted(fetchData);
             <div class="divider"></div>
             
             <div class="toolbar-group">
-                <button class="icon-btn" @click="linkCreationMode = !linkCreationMode; linkSourceNode = null" :class="{active: linkCreationMode}">
+                <button class="icon-btn" @click="linkCreationMode = !linkCreationMode; linkDeletionMode = false; linkSourceNode = null" :class="{active: linkCreationMode}">
                     🔗 连线
+                </button>
+                <button class="icon-btn" @click="linkDeletionMode = !linkDeletionMode; linkCreationMode = false" :class="{active: linkDeletionMode}">
+                    ✂️ 删除连线
                 </button>
                 <button class="icon-btn" @click="openAddModal">➕ 添加</button>
                 <button class="icon-btn" @click="triggerImport">📥 导入</button>
@@ -324,6 +344,7 @@ onMounted(fetchData);
                 :graphData="displayData" 
                 :isRadial="!!currentNotebookId"
                 @nodeClick="handleNodeClick" 
+                @linkClick="handleLinkClick"
             />
         </main>
 
