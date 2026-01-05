@@ -132,6 +132,10 @@ public class NotebookServiceImpl implements NotebookService {
         } catch (IOException e) {
             throw new RuntimeException("Failed to read markdown file", e);
         }
+        
+        // 更新笔记本的 updatedAt 时间戳
+        notebook.setUpdatedAt(LocalDateTime.now());
+        notebookMapper.update(notebook);
 
         return notebook;
     }

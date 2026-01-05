@@ -1,4 +1,4 @@
-pm<script setup>
+<script setup>
 import Layout from '../components/Layout.vue';
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
@@ -14,7 +14,7 @@ const loadData = async () => {
         const token = localStorage.getItem('token');
         const headers = { Authorization: `Bearer ${token}` };
         
-        const [statsRes, userRes] = await Promise.all([
+        const [statsRes, userRes, nbRes] = await Promise.all([
             axios.get('/api/stats/dashboard', { headers }),
             axios.get('/api/user/me', { headers }),
             axios.get('/api/notebooks?userId=1', { headers }) // Fetch recent notebooks
@@ -22,7 +22,14 @@ const loadData = async () => {
         
         stats.value = statsRes.data;
         userInfo.value = userRes.data;
-        notebooks.value = nbRes.data.slice(0, 3); // Top 3
+        // 按更新时间排序，显示最近一次更新的笔记本
+        notebooks.value = nbRes.data.sort((a, b) => {
+            // 确保正确解析时间戳
+            const dateA = a.updatedAt instanceof Date ? a.updatedAt : new Date(a.updatedAt);
+            const dateB = b.updatedAt instanceof Date ? b.updatedAt : new Date(b.updatedAt);
+            // 降序排序，最新的在前
+            return dateB.getTime() - dateA.getTime();
+        }).slice(0, 3);
     } catch (e) {
         console.error("Load failed", e);
     }

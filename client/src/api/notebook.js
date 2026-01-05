@@ -47,7 +47,7 @@ export default {
 
     // 删除节点
     deleteNode(nodeId, deleteChildren) {
-        return axios.delete(`${API_URL}/nodes/${nodeId}?deleteChildren=${deleteChildren}`);
+        return axios.delete(`/api/nodes/${nodeId}?deleteChildren=${deleteChildren}`);
     },
 
     // Graph & Content
