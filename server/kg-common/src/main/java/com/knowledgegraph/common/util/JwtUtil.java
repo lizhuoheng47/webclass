@@ -26,11 +26,6 @@ public class JwtUtil {
         return createToken(claims, username);
     }
 
-    // 保持旧方法兼容，但建议尽快迁移
-    public String genToken(String username) {
-        return genToken(username, null);
-    }
-
     // 构建包含声明，主题，签发时间，过期时间的JWT令牌
     private String createToken(Map<String, Object> claims, String subject) {
         return Jwts.builder()

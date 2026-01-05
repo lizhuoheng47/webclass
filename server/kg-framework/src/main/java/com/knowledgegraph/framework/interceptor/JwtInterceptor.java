@@ -18,7 +18,6 @@ public class JwtInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
-        // Allow OPTIONS requests (CORS)
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
         }
@@ -38,7 +37,6 @@ public class JwtInterceptor implements HandlerInterceptor {
             }
         }
 
-        // If we reach here, authentication failed
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         return false;
     }
